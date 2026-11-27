@@ -56,6 +56,15 @@ class TestConfig(unittest.TestCase):
         self.assertFalse(claves & prohibidas)
 
 
+class TestPrefijoExecComoTexto(unittest.TestCase):
+    def test_set_acepta_el_prefijo_como_texto_y_lo_parte_en_palabras(self):
+        ov = config.parsear_set("so.exec_prefijo=docker exec mi-oracle")
+        self.assertEqual(config.cargar(overrides=ov)["so"]["exec_prefijo"], ["docker", "exec", "mi-oracle"])
+
+    def test_la_lista_del_toml_queda_igual(self):
+        self.assertEqual(config.cargar()["so"]["exec_prefijo"], ["container", "exec", "oracle-free"])
+
+
 class TestCredencialesPorEntorno(unittest.TestCase):
     def test_oracle_pwd_de_la_variable_de_entorno_gana_al_archivo(self):
         import os

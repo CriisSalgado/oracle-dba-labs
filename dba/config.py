@@ -1,6 +1,7 @@
 """Carga de config.toml (tomllib) y de .env (solo la contraseña y similares; nunca va en el toml)."""
 import copy
 import os
+import shlex
 import tomllib
 from pathlib import Path
 
@@ -20,7 +21,11 @@ def _mezclar(base: dict, extra: dict) -> dict:
 def cargar(ruta: Path | None = None, overrides: dict | None = None) -> dict:
     with open(ruta or RUTA_TOML, "rb") as f:
         cfg = tomllib.load(f)
-    return _mezclar(cfg, copy.deepcopy(overrides or {}))
+    cfg = _mezclar(cfg, copy.deepcopy(overrides or {}))
+    pref = cfg.get("so", {}).get("exec_prefijo")
+    if isinstance(pref, str):                 # --set so.exec_prefijo="docker exec mi-oracle"
+        cfg["so"]["exec_prefijo"] = shlex.split(pref)
+    return cfg
 
 
 def parsear_set(texto: str) -> dict:
