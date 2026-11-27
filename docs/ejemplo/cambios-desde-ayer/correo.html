@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Chequeo diario de DBA 2026-11-26: CRÍTICO</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#191919;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:16px 8px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #c4c8ce;">
+
+<tr><td bgcolor="#a31a1c" style="background-color:#a31a1c;padding:20px 24px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;">
+  <div style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#ffffff;">Chequeo diario de DBA · 2026-11-26</div>
+  <div style="font-size:28px;font-weight:bold;line-height:1.25;color:#ffffff;">Estado global: CRÍTICO</div>
+  <div style="font-size:15px;color:#ffffff;">1 crítico(s) y 1 aviso(s) requieren atención.</div>
+</td></tr>
+
+<tr><td style="padding:16px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
+    <td align="center" width="25%" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:4px solid #a31a1c;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">1</div>
+      <div style="font-size:12px;font-weight:bold;color:#a31a1c;">CRÍTICO</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:4px solid #8a5300;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">1</div>
+      <div style="font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#e6f4e8" style="background-color:#e6f4e8;border-top:4px solid #006c10;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">32</div>
+      <div style="font-size:12px;font-weight:bold;color:#006c10;">OK</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#eef0f2" style="background-color:#eef0f2;border-top:4px solid #4d4d4d;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">6</div>
+      <div style="font-size:12px;font-weight:bold;color:#4d4d4d;">NO APLICA</div>
+    </td>
+  </tr></table>
+</td></tr>
+
+
+
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Desde ayer (comparado con 2026-11-25)</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#191919;">
+  <b>1</b> nuevos · <b>1</b> resueltos · <b>1</b> empeoraron  <br><span style="font-size:13px;color:#4d4d4d;"><b>Nuevos:</b> jobs APP.JOB_NOCTURNO</span>
+  <br><span style="font-size:13px;color:#4d4d4d;"><b>Resueltos:</b> passwords LAB_EXPIRA</span>
+  <br><span style="font-size:13px;color:#4d4d4d;"><b>Empeoraron:</b> tablespaces TS_FACTURAS</span>
+</td></tr>
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Principales riesgos</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">1. CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>tablespaces</b> · PDB1 / TS_FACTURAS<br>97,0 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: Al llenarse, los INSERT y UPDATE de esa PDB fallan (ORA-01653 o ORA-01652).</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:1px solid #c4c8ce;border-left:5px solid #8a5300;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#7a4a00;">2. AVISO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>jobs</b> · PDB1 / APP.JOB_NOCTURNO<br>ejecución FAILED, error 20001<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: Un job que falla deja sin hacer su tarea (carga, limpieza, estadísticas).</span>
+      </td>
+    </tr>
+  </table>
+</td></tr>
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Acciones prioritarias</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;color:#191919;">
+  <div style="padding:3px 0;"><b>1.</b> <b style="color:#a31a1c;">CRÍTICO</b> · PDB1 / TS_FACTURAS: Ampliar el tablespace o liberar espacio; confirmar el crecimiento esperado.</div>
+  <div style="padding:3px 0;"><b>2.</b> <b style="color:#7a4a00;">AVISO</b> · PDB1 / APP.JOB_NOCTURNO: Revisar el error del job y corregir su causa.</div>
+</td></tr>
+
+
+
+<tr><td style="padding:8px 24px 16px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#eef0f2" style="background-color:#eef0f2;padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#191919;">
+    Este correo es el resumen de la vista Insights. El dashboard completo (vistas de espacio, seguridad, disponibilidad, rendimiento y
+    detalle, con gráficos) va en <b>dashboard.html</b>, adjunto a este correo (o en <b>salidas/2026-11-26/dashboard.html</b>).
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="border-top:1px solid #c4c8ce;padding:10px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#4d4d4d;">
+  dba-chequeo 3.0 (insights y capacidad real) · duración 11,8 s · 40 hallazgos · laboratorio
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

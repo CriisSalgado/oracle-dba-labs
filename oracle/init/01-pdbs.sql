@@ -1,0 +1,24 @@
+-- Ejecutar como SYS en CDB$ROOT. Idempotente. FREEPDB1 viene por defecto; Free permite hasta 16 PDB (aqui PDB1-PDB3).
+SET SERVEROUTPUT ON
+WHENEVER SQLERROR EXIT FAILURE
+-- Archivos OMF para que CREATE PLUGGABLE DATABASE no requiera FILE_NAME_CONVERT
+ALTER SYSTEM SET db_create_file_dest='/opt/oracle/oradata' SCOPE=BOTH;
+DECLARE
+  PROCEDURE mk(p VARCHAR2) IS
+    n NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO n FROM v$pdbs WHERE name = p;
+    IF n = 0 THEN
+      EXECUTE IMMEDIATE 'CREATE PLUGGABLE DATABASE ' || p ||
+        ' ADMIN USER pdbadmin IDENTIFIED BY "' || SYS_CONTEXT('USERENV','CON_NAME') || '_Adm1n#' || DBMS_RANDOM.STRING('x',10) || '"';
+    END IF;
+    EXECUTE IMMEDIATE 'ALTER PLUGGABLE DATABASE ' || p || ' OPEN READ WRITE';
+    EXECUTE IMMEDIATE 'ALTER PLUGGABLE DATABASE ' || p || ' SAVE STATE';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE NOT IN (-65019, -65020) THEN RAISE; END IF;
+  END;
+BEGIN
+  mk('PDB1'); mk('PDB2'); mk('PDB3');
+END;
+/
+SELECT name, open_mode FROM v$pdbs ORDER BY con_id;

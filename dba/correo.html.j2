@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Chequeo diario de DBA {{ fecha }}: {{ peor_txt }}</title>
+</head>
+{# Cliente de correo: tablas, CSS inline, sin JS, sin SVG y sin bloque de estilos. Solo tema claro. #}
+{% set F = 'font-family:Arial,Helvetica,sans-serif;' %}
+{% set col = {'crit': ('#a31a1c', '#fdeaea', '#ffffff'), 'aviso': ('#7a4a00', '#fff3cf', '#ffffff'), 'ok': ('#006c10', '#e6f4e8', '#ffffff'), 'na': ('#4d4d4d', '#eef0f2', '#ffffff')} %}
+{% set fondo = {'crit': '#a31a1c', 'aviso': '#8a5300', 'ok': '#006c10', 'na': '#4d4d4d'} %}
+<body style="margin:0;padding:0;background-color:#f3f4f6;{{ F }}color:#191919;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:16px 8px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #c4c8ce;">
+
+<tr><td bgcolor="{{ fondo[peor_clase] }}" style="background-color:{{ fondo[peor_clase] }};padding:20px 24px;{{ F }}color:#ffffff;">
+  <div style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#ffffff;">Chequeo diario de DBA · {{ fecha }}</div>
+  <div style="font-size:28px;font-weight:bold;line-height:1.25;color:#ffffff;">Estado global: {{ peor_txt }}</div>
+  <div style="font-size:15px;color:#ffffff;">{{ resumen }}.</div>
+</td></tr>
+
+<tr><td style="padding:16px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
+  {% for n in niveles %}{% set c = col[nivel_clase[n]] %}
+    <td align="center" width="25%" bgcolor="{{ c[1] }}" style="background-color:{{ c[1] }};border-top:4px solid {{ fondo[nivel_clase[n]] }};padding:8px 4px;{{ F }}">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">{{ cuentas[n] }}</div>
+      <div style="font-size:12px;font-weight:bold;color:{{ c[0] }};">{{ nivel_txt[n] }}</div>
+    </td>
+  {% endfor %}
+  </tr></table>
+</td></tr>
+
+{% if sin_datos %}
+<tr><td style="padding:8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#fdeaea" style="background-color:#fdeaea;border:2px solid #a31a1c;padding:12px 14px;{{ F }}font-size:14px;color:#191919;">
+    <b style="color:#a31a1c;">Sin datos de la base de datos.</b> No se pudo conectar al CDB: los chequeos SQL no se ejecutaron y un “OK” no significa que la base esté sana.<br>
+    <span style="font-size:13px;">Motivo: {{ sin_datos.motivo }}</span>
+  </td></tr></table>
+</td></tr>
+{% endif %}
+
+{% macro titulo(t) %}<tr><td style="padding:14px 24px 4px 24px;{{ F }}"><div style="font-size:18px;font-weight:bold;color:#191919;">{{ t }}</div></td></tr>{% endmacro %}
+{% macro caja(fondo_caja, borde) %}<tr><td style="padding:4px 24px 8px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="{{ fondo_caja }}" style="background-color:{{ fondo_caja }};border-left:5px solid {{ borde }};padding:10px 14px;{{ F }}font-size:14px;line-height:1.4;color:#191919;">{{ caller() }}</td></tr></table></td></tr>{% endmacro %}
+
+{% if simulado %}
+{% call caja('#fff3cf', '#8a5300') %}<b>Datos simulados.</b> {{ simulado }}{% endcall %}
+{% endif %}
+
+{{ titulo('Desde ayer' ~ ((' (comparado con ' ~ insights.diff.fecha_anterior ~ ')') if insights.diff else '')) }}
+{% if insights.diff %}
+{% set d = insights.diff %}
+<tr><td style="padding:4px 24px 8px 24px;{{ F }}font-size:14px;line-height:1.5;color:#191919;">
+  <b>{{ d.nuevos|length }}</b> nuevos · <b>{{ d.resueltos|length }}</b> resueltos · <b>{{ d.empeoraron|length }}</b> empeoraron{% if d.mejoraron %} · <b>{{ d.mejoraron|length }}</b> mejoraron{% endif %}
+  {% for etiqueta, lista in (('Nuevos', d.nuevos), ('Resueltos', d.resueltos), ('Empeoraron', d.empeoraron)) if lista %}
+  <br><span style="font-size:13px;color:#4d4d4d;"><b>{{ etiqueta }}:</b> {% for x in lista[:5] %}{{ x.chequeo }} {{ x.objeto }}{% if not loop.last %}, {% endif %}{% endfor %}{% if lista|length > 5 %} y {{ lista|length - 5 }} más{% endif %}</span>
+  {% endfor %}
+</td></tr>
+{% else %}
+{% call caja('#eef0f2', '#4d4d4d') %}Sin datos de ayer: no hay un chequeo de un día anterior con el que comparar.{% endcall %}
+{% endif %}
+
+{{ titulo('Principales riesgos') }}
+{% if insights.riesgos %}
+<tr><td style="padding:4px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  {% for r in insights.riesgos %}{% set c = col[r.clase] %}
+    <tr>
+      <td width="86" valign="top" bgcolor="{{ c[1] }}" style="background-color:{{ c[1] }};border-top:1px solid #c4c8ce;border-left:5px solid {{ fondo[r.clase] }};padding:8px 8px;{{ F }}font-size:12px;font-weight:bold;color:{{ c[0] }};">{{ r.n }}. {{ r.nivel_txt }}</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;{{ F }}font-size:14px;line-height:1.4;color:#191919;">
+        <b>{{ r.chequeo }}</b> · {{ r.donde }}<br>{{ r.detalle }}<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: {{ r.porque }}</span>
+      </td>
+    </tr>
+  {% endfor %}
+  </table>
+</td></tr>
+{% else %}
+{% call caja('#e6f4e8', '#006c10') %}<b style="color:#006c10;">Sin hallazgos.</b> Ningún chequeo en AVISO ni CRÍTICO.{% endcall %}
+{% endif %}
+
+{% if insights.acciones %}
+{{ titulo('Acciones prioritarias') }}
+<tr><td style="padding:4px 24px 8px 24px;{{ F }}font-size:14px;line-height:1.45;color:#191919;">
+  {% for a in insights.acciones %}
+  <div style="padding:3px 0;"><b>{{ a.n }}.</b> <b style="color:{{ col[a.clase][0] }};">{{ a.nivel_txt }}</b> · {{ a.donde }}: {{ a.texto }}</div>
+  {% endfor %}
+  {% if insights.acciones_resto %}<div style="font-size:13px;color:#4d4d4d;">… y {{ insights.acciones_resto }} más en dashboard.html.</div>{% endif %}
+</td></tr>
+{% endif %}
+
+{% if insights.pronostico %}
+{{ titulo('Pronóstico de llenado') }}
+{% call caja('#fff3cf', '#8a5300') %}{{ insights.pronostico.texto }}.{% endcall %}
+{% endif %}
+
+{% if atencion|length > insights.riesgos|length %}
+{{ titulo('Requiere atención (' ~ atencion|length ~ ')') }}
+<tr><td style="padding:4px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+  {% for f in atencion[:max_correo] %}{% set c = col[f.clase] %}
+    <tr>
+      <td width="86" valign="top" bgcolor="{{ c[1] }}" style="background-color:{{ c[1] }};border-top:1px solid #c4c8ce;border-left:5px solid {{ fondo[f.clase] }};padding:8px 8px;{{ F }}font-size:12px;font-weight:bold;color:{{ c[0] }};">{{ f.nivel_txt }}</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;{{ F }}font-size:14px;line-height:1.4;color:#191919;">
+        <b>{{ f.chequeo }}</b> · {{ f.donde }}<br>
+        {{ f.detalle }}<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: {{ f.valor }} · Umbral: {{ f.umbral }}</span>
+      </td>
+    </tr>
+  {% endfor %}
+  </table>
+  {% if atencion|length > max_correo %}
+  <div style="{{ F }}font-size:13px;color:#4d4d4d;padding-top:8px;">… y {{ atencion|length - max_correo }} más; están todos en dashboard.html.</div>
+  {% endif %}
+</td></tr>
+{% endif %}
+
+<tr><td style="padding:8px 24px 16px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#eef0f2" style="background-color:#eef0f2;padding:10px 14px;{{ F }}font-size:13px;line-height:1.4;color:#191919;">
+    Este correo es el resumen de la vista Insights. El dashboard completo (vistas de espacio, seguridad, disponibilidad, rendimiento y
+    detalle, con gráficos) va en <b>dashboard.html</b>, adjunto a este correo (o en <b>salidas/{{ fecha }}/dashboard.html</b>).
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="border-top:1px solid #c4c8ce;padding:10px 24px;{{ F }}font-size:12px;color:#4d4d4d;">
+  {{ version }} · duración {{ duracion }} · {{ total }} hallazgos · laboratorio
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

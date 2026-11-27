@@ -1,0 +1,41 @@
+fecha,chequeo,destino,objeto,nivel,valor,detalle
+2026-11-26,particiones,so,/,OK,3.0,/ (overlay) al 3 % de 516047 MB
+2026-11-26,servicios,FREE,,OK,,conexión correcta
+2026-11-26,servicios,FREEPDB1,,OK,,conexión correcta
+2026-11-26,servicios,PDB1,,OK,,conexión correcta
+2026-11-26,servicios,PDB2,,OK,,conexión correcta
+2026-11-26,servicios,PDB3,,OK,,conexión correcta
+2026-11-26,asm,-,,NO_APLICA,,sin diskgroups ASM (instancia con sistema de archivos)
+2026-11-26,passwords,-,,OK,,ninguna contraseña vence en 7 días
+2026-11-26,cuentas,-,,OK,,ninguna cuenta de usuario bloqueada ni expirada
+2026-11-26,jobs,-,,OK,,sin jobs fallidos en la ventana
+2026-11-26,logins_fallidos,-,,OK,,sin logins fallidos en la ventana
+2026-11-26,servicios,-,,OK,,todos los servicios definidos están activos
+2026-11-26,backups,-,,NO_APLICA,,backup RMAN no requerido en este entorno (lab sin RMAN)
+2026-11-26,fra,-,,NO_APLICA,,FRA no configurada (db_recovery_file_dest vacío)
+2026-11-26,alert_log,CDB,,OK,,sin errores ORA- relevantes en la ventana
+2026-11-26,bloqueos,-,,OK,,sin sesiones bloqueadas
+2026-11-26,invalidos,-,,OK,,sin objetos inválidos de usuario
+2026-11-26,limites,CDB,processes,OK,47.5,95 de 200 (48 %)
+2026-11-26,limites,CDB,sessions,OK,37.6,121 de 322 (38 %)
+2026-11-26,rac,-,,NO_APLICA,,instancia única (sin RAC)
+2026-11-26,data_guard,-,,NO_APLICA,,sin configuración de Data Guard
+2026-11-26,tendencia,-,,NO_APLICA,,sin histórico suficiente (hacen falta 2 días con datos)
+2026-11-26,tablespaces,CDB$ROOT,SYSAUX,OK,1.26,"1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,CDB$ROOT,SYSTEM,OK,0.92,"0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,CDB$ROOT,UNDOTBS1,OK,0.12,"0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,FREEPDB1,SYSAUX,OK,1.26,"1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,FREEPDB1,SYSTEM,OK,0.92,"0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,FREEPDB1,UNDOTBS1,OK,0.12,"0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB1,SYSAUX,OK,1.26,"1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB1,SYSTEM,OK,0.92,"0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB1,UNDOTBS1,OK,0.12,"0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB2,SYSAUX,OK,1.26,"1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB2,SYSTEM,OK,0.92,"0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB2,UNDOTBS1,OK,0.12,"0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB3,SYSAUX,OK,1.26,"1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB3,SYSTEM,OK,0.92,"0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB3,UNDOTBS1,OK,0.12,"0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)"
+2026-11-26,tablespaces,PDB1,TS_FACTURAS,CRITICO,97.0,"97,0 % usado de 10 MB; libre <1 MB; tamaño fijo, sin autoextend"
+2026-11-26,filesystems,so,/opt/oracle/oradata,OK,4.0,"filesystem /opt/oracle/oradata: 480,0 GB libres compartidos por 16 datafile(s) de 16 tablespace(s); crecimiento comprometido por MAXSIZE finito 0 MB; 15 datafiles UNLIMITED compiten por 480,0 GB libres; el límite real es el disco"
+2026-11-26,jobs,PDB1,APP.JOB_NOCTURNO,AVISO,,"ejecución FAILED, error 20001"

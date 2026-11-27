@@ -1,0 +1,61 @@
+# Configuración del chequeo diario de DBA (lab). La contraseña NO va aquí: sale de .env (ORACLE_PWD).
+# Nombres genéricos; IP de loopback del lab.
+
+[destino]
+host = "127.0.0.1"
+puerto = 1521
+usuario = "SYSTEM"
+cdb = "FREE"                                   # servicio del CDB (las consultas cdb_* ven todas las PDB)
+pdbs = ["FREEPDB1", "PDB1", "PDB2", "PDB3"]    # servicios a probar uno a uno
+timeout_conexion = 5
+
+[umbrales]
+tablespace_aviso = 85
+tablespace_critico = 95
+particion_aviso = 85
+particion_critico = 95
+asm_aviso = 85
+asm_critico = 95
+fra_aviso = 80
+fra_critico = 90
+procesos_aviso = 80          # % de v$resource_limit (processes, sessions)
+procesos_critico = 95
+password_dias_aviso = 7
+password_dias_critico = 1
+logins_fallidos_aviso = 3    # por usuario + IP + PDB en la ventana
+logins_fallidos_critico = 50
+bloqueo_aviso_seg = 60
+bloqueo_critico_seg = 300
+invalidos_aviso = 1
+backup_horas = 24
+ventana_horas = 24           # jobs, logins fallidos y alert log
+# ventana_segundos = 600     # si existe, sustituye a ventana_horas (lo usan los escenarios y --set)
+tendencia_dias = 14          # histórico máximo que se lee de salidas/
+tendencia_aviso_dias = 30    # días hasta llenarse
+tendencia_critico_dias = 7
+
+[chequeos]
+# Oracle Free lite no tiene RMAN (la imagen Free lite no trae el binario): sin backups el chequeo es NO_APLICA.
+# En un entorno real, poner true.
+backup_requerido = false
+# Errores ORA- que se consideran críticos en el alert log; el resto es AVISO.
+alert_criticos = ["ORA-00600", "ORA-07445", "ORA-04031", "ORA-01578", "ORA-00700", "ORA-00603"]
+# Ruido conocido de arrancar Oracle Free en un contenedor sobre una VM (Apple container, Docker Desktop, podman machine).
+alert_ignorar = ["DBMS_QOPATCH", "ORA-06512", "ORA-00800", "ORA-29701"]
+
+[so]
+transporte = "exec"          # "exec" (contenedor del lab) o "ssh" (servidor; implementado, no probado contra uno real)
+exec_prefijo = ["container", "exec", "oracle-free"]   # con Docker: ["docker", "exec", "oracle-free"]; con podman: ["podman", "exec", "oracle-free"]
+ssh_host = "db01.example.test"
+ssh_usuario = "oracle"
+df_ignorar_tipos = ["tmpfs", "shm", "devtmpfs"]
+df_ignorar_montajes = ["/etc/hosts", "/etc/hostname", "/etc/resolv.conf", "/dev/termination-log"]
+
+[sanitizacion]
+ocultar_hostnames = true     # el equipo cliente de los logins fallidos sale como cliente-<hash corto>
+
+[correo]
+host = "127.0.0.1"
+puerto = 8025
+remitente = "dba-chequeo@example.test"
+destinatario = "dba@example.test"

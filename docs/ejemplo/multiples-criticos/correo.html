@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Chequeo diario de DBA 2026-11-26: CRÍTICO</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#191919;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+<tr><td align="center" style="padding:16px 8px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #c4c8ce;">
+
+<tr><td bgcolor="#a31a1c" style="background-color:#a31a1c;padding:20px 24px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;">
+  <div style="font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#ffffff;">Chequeo diario de DBA · 2026-11-26</div>
+  <div style="font-size:28px;font-weight:bold;line-height:1.25;color:#ffffff;">Estado global: CRÍTICO</div>
+  <div style="font-size:15px;color:#ffffff;">3 crítico(s) y 4 aviso(s) requieren atención.</div>
+</td></tr>
+
+<tr><td style="padding:16px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0"><tr>
+    <td align="center" width="25%" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:4px solid #a31a1c;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">3</div>
+      <div style="font-size:12px;font-weight:bold;color:#a31a1c;">CRÍTICO</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:4px solid #8a5300;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">4</div>
+      <div style="font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#e6f4e8" style="background-color:#e6f4e8;border-top:4px solid #006c10;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">28</div>
+      <div style="font-size:12px;font-weight:bold;color:#006c10;">OK</div>
+    </td>
+    <td align="center" width="25%" bgcolor="#eef0f2" style="background-color:#eef0f2;border-top:4px solid #4d4d4d;padding:8px 4px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:26px;font-weight:bold;color:#191919;">6</div>
+      <div style="font-size:12px;font-weight:bold;color:#4d4d4d;">NO APLICA</div>
+    </td>
+  </tr></table>
+</td></tr>
+
+
+
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Desde ayer</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#eef0f2" style="background-color:#eef0f2;border-left:5px solid #4d4d4d;padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">Sin datos de ayer: no hay un chequeo de un día anterior con el que comparar.</td></tr></table></td></tr>
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Principales riesgos</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">1. CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>bloqueos</b> · PDB2 / sid 57<br>LAB_ESC9 espera 340 s a sid 41 (LAB_ESC9) por enq: TX - row lock contention<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: Las sesiones que esperan no avanzan: la aplicación se queda colgada.</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">2. CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>tablespaces</b> · PDB2 / TS_ESC1<br>96,5 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: Al llenarse, los INSERT y UPDATE de esa PDB fallan (ORA-01653 o ORA-01652).</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">3. CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>alert_log</b> · CDB / ORA-00600<br>ORA-00600 aparece 1 vez en el alert log<br>
+        <span style="font-size:12px;color:#4d4d4d;">Por qué importa: Los errores internos (ORA-00600, ORA-07445) suelen requerir un caso de soporte.</span>
+      </td>
+    </tr>
+  </table>
+</td></tr>
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Acciones prioritarias</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;color:#191919;">
+  <div style="padding:3px 0;"><b>1.</b> <b style="color:#a31a1c;">CRÍTICO</b> · PDB2 / sid 57: Identificar la sesión que bloquea y avisar a su dueño; terminar la sesión solo con su confirmación.</div>
+  <div style="padding:3px 0;"><b>2.</b> <b style="color:#a31a1c;">CRÍTICO</b> · PDB2 / TS_ESC1: Ampliar el tablespace o liberar espacio; confirmar el crecimiento esperado.</div>
+  <div style="padding:3px 0;"><b>3.</b> <b style="color:#a31a1c;">CRÍTICO</b> · CDB / ORA-00600: Revisar el contexto en el alert log y el incidente en ADRCI; con ORA-00600/07445, abrir un caso de soporte.</div>
+  <div style="padding:3px 0;"><b>4.</b> <b style="color:#7a4a00;">AVISO</b> · PDB1 / TS_LLENO: Ampliar el tablespace o liberar espacio; confirmar el crecimiento esperado.</div>
+  <div style="padding:3px 0;"><b>5.</b> <b style="color:#7a4a00;">AVISO</b> · PDB1 / TS_AUTOEXT: Subir el MAXSIZE del datafile o liberar espacio; confirmar el crecimiento esperado.</div>
+  <div style="padding:3px 0;"><b>6.</b> <b style="color:#7a4a00;">AVISO</b> · PDB1 / LAB_EXPIRA: Revisar el origen (IP y equipo): ¿error de configuración o intento de acceso? No desbloquear sin confirmar.</div>
+  <div style="padding:3px 0;"><b>7.</b> <b style="color:#7a4a00;">AVISO</b> · PDB1 / LAB_EXPIRA: Renovar la contraseña o ajustar el perfil antes de que venza.</div>
+</td></tr>
+
+
+<tr><td style="padding:14px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:18px;font-weight:bold;color:#191919;">Requiere atención (7)</div></td></tr>
+<tr><td style="padding:4px 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>tablespaces</b> · PDB2 / TS_ESC1<br>
+        96,5 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 96,5 % · Umbral: aviso ≥ 85 %, crítico ≥ 95 %</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>alert_log</b> · CDB / ORA-00600<br>
+        ORA-00600 aparece 1 vez en el alert log<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 1 vez · Umbral: crítico: ORA- de la lista de críticos; el resto, aviso</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fdeaea" style="background-color:#fdeaea;border-top:1px solid #c4c8ce;border-left:5px solid #a31a1c;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#a31a1c;">CRÍTICO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>bloqueos</b> · PDB2 / sid 57<br>
+        LAB_ESC9 espera 340 s a sid 41 (LAB_ESC9) por enq: TX - row lock contention<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 340 s · Umbral: aviso ≥ 60 s, crítico ≥ 300 s</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:1px solid #c4c8ce;border-left:5px solid #8a5300;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>passwords</b> · PDB1 / LAB_EXPIRA<br>
+        la contraseña vence en 2,0 días<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 2,0 días · Umbral: aviso ≤ 7 d, crítico ≤ 1 d</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:1px solid #c4c8ce;border-left:5px solid #8a5300;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>tablespaces</b> · PDB1 / TS_AUTOEXT<br>
+        90,3 % de la capacidad real (20 MB); 18 MB usados de 10 MB asignados; limitado por MAXSIZE (20 MB)<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 90,3 % · Umbral: aviso ≥ 85 %, crítico ≥ 95 %</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:1px solid #c4c8ce;border-left:5px solid #8a5300;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>tablespaces</b> · PDB1 / TS_LLENO<br>
+        90,6 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 90,6 % · Umbral: aviso ≥ 85 %, crítico ≥ 95 %</span>
+      </td>
+    </tr>
+    <tr>
+      <td width="86" valign="top" bgcolor="#fff3cf" style="background-color:#fff3cf;border-top:1px solid #c4c8ce;border-left:5px solid #8a5300;padding:8px 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;color:#7a4a00;">AVISO</td>
+      <td valign="top" style="border-top:1px solid #c4c8ce;padding:8px 10px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#191919;">
+        <b>logins_fallidos</b> · PDB1 / LAB_EXPIRA<br>
+        3 logins fallidos (ORA-01017) desde IP 192.0.2.10 (equipo cliente-3f9a1c)<br>
+        <span style="font-size:12px;color:#4d4d4d;">Valor: 3 intentos · Umbral: aviso ≥ 3, crítico ≥ 50</span>
+      </td>
+    </tr>
+  </table>
+</td></tr>
+
+<tr><td style="padding:8px 24px 16px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#eef0f2" style="background-color:#eef0f2;padding:10px 14px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.4;color:#191919;">
+    Este correo es el resumen de la vista Insights. El dashboard completo (vistas de espacio, seguridad, disponibilidad, rendimiento y
+    detalle, con gráficos) va en <b>dashboard.html</b>, adjunto a este correo (o en <b>salidas/2026-11-26/dashboard.html</b>).
+  </td></tr></table>
+</td></tr>
+
+<tr><td style="border-top:1px solid #c4c8ce;padding:10px 24px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#4d4d4d;">
+  dba-chequeo 3.0 (insights y capacidad real) · duración 11,8 s · 41 hallazgos · laboratorio
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

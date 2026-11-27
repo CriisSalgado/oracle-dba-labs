@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Chequeo diario de DBA 2026-11-26: CRÍTICO</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#f3f4f6;--surf:#fff;--ink:#191919;--ink2:#595959;--borde:#c4c8ce;--rejilla:#e7e7e7;--code:#f1f3f5;--foco:#1757ac;
+  --crit-fg:#a31a1c;--crit-bg:#fdeaea;--crit-mk:#dc3c3d;
+  --aviso-fg:#7a4a00;--aviso-bg:#fff3cf;--aviso-mk:#fbb315;
+  --ok-fg:#006c10;--ok-bg:#e6f4e8;--ok-mk:#0aac23;
+  --na-fg:#595959;--na-bg:#eef0f2;--na-mk:#8c8c8c;
+  --track:#e3e6ea;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root{
+    --page:#0b0b0b;--surf:#191919;--ink:#efefef;--ink2:#a6a6a6;--borde:#474747;--rejilla:#303030;--code:#101010;--foco:#84b9f3;
+    --crit-fg:#ff9d9e;--crit-bg:#3b1a1b;--crit-mk:#dc3c3d;
+    --aviso-fg:#fbb315;--aviso-bg:#352a0b;--aviso-mk:#fbb315;
+    --ok-fg:#53c556;--ok-bg:#112b18;--ok-mk:#0aac23;
+    --na-fg:#a6a6a6;--na-bg:#262626;--na-mk:#6b6b6b;
+    --track:#2b2b2b;
+    --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pagina{max-inline-size:1180px;margin-inline:auto;padding:clamp(.75rem,3vw,2rem);display:grid;gap:1.5rem}
+h1{font-size:clamp(1.4rem,1rem + 1.6vw,2rem);margin:0;line-height:1.2}
+h2{font-size:1.2rem;margin:0 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.sub{color:var(--ink2);margin:.25rem 0 0}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.tarjeta{background:var(--surf);border:1px solid var(--borde);border-radius:10px;padding:clamp(.75rem,2vw,1.25rem)}
+.cab{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.estado{display:inline-flex;align-items:center;gap:.6rem;font-size:1.25rem;font-weight:700;padding:.5rem 1rem;border-radius:999px;border:2px solid currentColor;margin:0}
+.estado svg{inline-size:1.5rem;block-size:1.5rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.75rem;list-style:none;margin:0;padding:0}
+.tile{border-radius:10px;padding:.75rem 1rem;border:1px solid var(--borde);background:var(--surf);border-inline-start:6px solid var(--mk)}
+.tile .n{display:block;font-size:2.25rem;font-weight:700;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile .t{display:flex;align-items:center;gap:.35rem;font-weight:600;color:var(--fg)}
+.tile svg,.badge svg{inline-size:1em;block-size:1em;flex:none}
+.crit{--fg:var(--crit-fg);--bg:var(--crit-bg);--mk:var(--crit-mk)}
+.aviso{--fg:var(--aviso-fg);--bg:var(--aviso-bg);--mk:var(--aviso-mk)}
+.ok{--fg:var(--ok-fg);--bg:var(--ok-bg);--mk:var(--ok-mk)}
+.na{--fg:var(--na-fg);--bg:var(--na-bg);--mk:var(--na-mk)}
+.estado{color:var(--fg);background:var(--bg)}
+.badge{display:inline-flex;align-items:center;gap:.3em;padding:.1em .6em;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--fg);background:var(--bg);border:1px solid currentColor;white-space:nowrap}
+.banner{border-radius:10px;padding:1rem 1.25rem;border:2px solid var(--fg);background:var(--bg);color:var(--ink)}
+.banner h2{color:var(--fg)}
+.banner h2 svg{inline-size:1.4rem;block-size:1.4rem}
+.banner code{overflow-wrap:anywhere}
+.vacio{display:flex;gap:.6rem;align-items:center;color:var(--ink);padding:.5rem 0;margin:0}
+.vacio svg{inline-size:1.4rem;block-size:1.4rem;color:var(--ok-fg);flex:none}
+.tabla-wrap{overflow:auto;max-inline-size:100%;container-type:inline-size;border:1px solid var(--borde);border-radius:8px;background:var(--surf)}
+.tabla-wrap.acotada{max-block-size:min(34rem,80vh)}
+table{border-collapse:separate;border-spacing:0;inline-size:100%;font-size:.9rem}
+th,td{padding:.55rem .75rem;text-align:start;vertical-align:top;border-block-end:1px solid var(--rejilla)}
+thead th{position:sticky;inset-block-start:0;z-index:1;background:var(--surf);border-block-end:2px solid var(--borde);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+tbody tr:last-child>*{border-block-end:0}
+tbody tr.crit>:first-child{box-shadow:inset 5px 0 0 var(--crit-mk)}
+tbody tr.aviso>:first-child{box-shadow:inset 5px 0 0 var(--aviso-mk)}
+tbody th{font-weight:400;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.nombre{font-weight:600}
+.donde{overflow-wrap:break-word;min-inline-size:9rem}
+.det{overflow-wrap:anywhere;color:var(--ink)}
+.chico{font-size:.8rem;color:var(--ink2)}
+.accion p{margin:0 0 .35rem}
+pre{margin:0;padding:.4rem .6rem;background:var(--code);border:1px solid var(--rejilla);border-radius:6px;font-size:.78rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+@container (width < 640px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tbody tr{margin:.75rem;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+  tbody th{background:var(--bg,var(--na-bg));padding:.5rem .75rem;border-block-end:1px solid var(--borde)}
+  td{border-block-end:1px solid var(--rejilla)}
+  td::before{content:attr(data-label);display:block;margin-block-end:.15rem;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+  tbody tr:last-child>*{border-block-end:1px solid var(--rejilla)}
+  tbody tr.crit>:first-child,tbody tr.aviso>:first-child{box-shadow:none}
+  tbody tr.crit{border-inline-start:6px solid var(--crit-mk)}
+  tbody tr.aviso{border-inline-start:6px solid var(--aviso-mk)}
+}
+.medidores{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;container-type:inline-size}
+.medidor-fila{display:grid;grid-template-columns:minmax(10rem,16rem) 1fr 13rem;gap:.25rem .75rem;align-items:center}
+.m-nombre{overflow-wrap:anywhere;font-size:.9rem}
+.m-nombre small{color:var(--ink2);display:block;font-size:.75rem}
+.m-valor{display:flex;gap:.4rem;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums;font-size:.9rem;font-weight:600;white-space:nowrap}
+.medidor{position:relative;block-size:.875rem;background:var(--track);border-radius:999px;border:1px solid var(--borde)}
+.medidor .relleno{position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--p);min-inline-size:.2rem;background:var(--mk);border-radius:999px}
+.medidor i{position:absolute;inset-block:-4px;inset-inline-start:var(--p);inline-size:2px;margin-inline-start:-1px;background:var(--ink)}
+.medidor i.umbral-aviso{background:var(--aviso-fg)}
+.medidor i.umbral-critico{background:var(--crit-fg)}
+.leyenda{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.8rem;color:var(--ink2);margin:.75rem 0 0}
+.marca{display:inline-block;inline-size:2px;block-size:.9em;vertical-align:-.1em;margin-inline-end:.35em}
+@container (width < 560px){
+  .medidor-fila{grid-template-columns:1fr auto}
+  .medidor-fila .medidor{grid-column:1/-1;order:3}
+}
+details{margin-top:.75rem}
+summary{cursor:pointer;font-weight:600;padding:.25rem 0}
+.grafico-tendencia{inline-size:100%;block-size:auto;max-inline-size:900px;display:block}
+.grafico-tendencia text{fill:var(--ink2);font:11px system-ui,-apple-system,"Segoe UI",sans-serif}
+.grafico-tendencia .etq{fill:var(--ink);font-size:11.5px;font-weight:600}
+.grafico-tendencia .rejilla{stroke:var(--rejilla);stroke-width:1}
+.grafico-tendencia .umbral{stroke-width:1;stroke-dasharray:4 4}
+.grafico-tendencia .u-aviso{stroke:var(--aviso-fg)}
+.grafico-tendencia .u-critico,.grafico-tendencia .u-lleno{stroke:var(--crit-fg)}
+.grafico-tendencia .hoy{stroke:var(--ink2);stroke-width:1}
+.grafico-tendencia .linea{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grafico-tendencia .proyeccion{fill:none;stroke-width:2;stroke-dasharray:6 5}
+.grafico-tendencia .punto{stroke:var(--surf);stroke-width:2}
+.grafico-tendencia .llenado{fill:var(--surf);stroke-width:2.5}
+.s1{stroke:var(--s1);fill:var(--s1)}.s2{stroke:var(--s2);fill:var(--s2)}.s3{stroke:var(--s3);fill:var(--s3)}.s4{stroke:var(--s4);fill:var(--s4)}.s5{stroke:var(--s5);fill:var(--s5)}
+.grafico-tendencia .punto.s1,.grafico-tendencia .punto.s2,.grafico-tendencia .punto.s3,.grafico-tendencia .punto.s4,.grafico-tendencia .punto.s5{stroke:var(--surf)}
+.grafico-tendencia .llenado.s1,.grafico-tendencia .llenado.s2,.grafico-tendencia .llenado.s3,.grafico-tendencia .llenado.s4,.grafico-tendencia .llenado.s5{fill:var(--surf)}
+.grafico-tendencia polyline.s1,.grafico-tendencia polyline.s2,.grafico-tendencia polyline.s3,.grafico-tendencia polyline.s4,.grafico-tendencia polyline.s5,.grafico-tendencia line.s1,.grafico-tendencia line.s2,.grafico-tendencia line.s3,.grafico-tendencia line.s4,.grafico-tendencia line.s5{fill:none}
+.clave{display:inline-block;inline-size:1.5rem;block-size:0;border-block-start:3px solid var(--c);vertical-align:middle;margin-inline-end:.4rem}
+.clave.s1{--c:var(--s1)}.clave.s2{--c:var(--s2)}.clave.s3{--c:var(--s3)}.clave.s4{--c:var(--s4)}.clave.s5{--c:var(--s5)}
+.cuenta{font-size:.85rem;font-weight:400;color:var(--ink2)}
+.pie dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:0;font-size:.85rem}
+.pie dt{color:var(--ink2)}.pie dd{margin:0;overflow-wrap:anywhere}
+.pie dl.umbrales{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.15rem 1.5rem;font-size:.8rem;margin:.5rem 0 0}
+.umbrales div{display:flex;justify-content:space-between;gap:.5rem;border-block-end:1px dotted var(--rejilla)}
+.umbrales dd{font-variant-numeric:tabular-nums}
+/* Vistas sin JS: la primera (Insights) se ve por defecto; cada enlace de la nav activa su sección con :target. */
+.vista{display:none}
+#insights{display:block}
+.vista:target{display:block}
+:has(.vista:target) #insights:not(:target){display:none}
+.vista{scroll-margin-block-start:4.5rem}
+.vistas{position:sticky;inset-block-start:0;z-index:5;display:flex;flex-wrap:wrap;gap:.25rem;padding:.4rem;background:var(--surf);border:1px solid var(--borde);border-radius:10px}
+.vistas a{display:inline-block;padding:.45rem .9rem;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;border-block-end:3px solid transparent}
+.vistas a:hover{background:var(--na-bg)}
+.pagina:not(:has(.vista:target)) .vistas a[href="#insights"],
+.pagina:has(#insights:target) .vistas a[href="#insights"],
+.pagina:has(#espacio:target) .vistas a[href="#espacio"],
+.pagina:has(#seguridad:target) .vistas a[href="#seguridad"],
+.pagina:has(#disponibilidad:target) .vistas a[href="#disponibilidad"],
+.pagina:has(#rendimiento:target) .vistas a[href="#rendimiento"],
+.pagina:has(#detalle:target) .vistas a[href="#detalle"]{border-block-end-color:var(--foco);background:var(--na-bg)}
+.apilado{display:grid;gap:1.25rem}
+h3{font-size:1.05rem;margin:0 0 .5rem}
+.riesgos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.75rem}
+.riesgo{border:1px solid var(--borde);border-inline-start:6px solid var(--mk);border-radius:10px;padding:.75rem 1rem;background:var(--surf);display:grid;gap:.35rem;align-content:start}
+.riesgo .num{font-size:.8rem;font-weight:700;color:var(--ink2)}
+.riesgo .titulo{font-weight:700;overflow-wrap:anywhere}
+.riesgo p{margin:0;overflow-wrap:anywhere}
+.acciones{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
+.accion-item{display:grid;grid-template-columns:2rem 1fr;gap:.25rem .75rem;padding:.6rem .75rem;border:1px solid var(--borde);border-inline-start:6px solid var(--mk);border-radius:10px;background:var(--surf)}
+.accion-item .n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.accion-item p{margin:0 0 .35rem}
+.cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem}
+.cambios section{border:1px solid var(--borde);border-radius:10px;padding:.6rem .85rem;background:var(--surf)}
+.cambios ul{margin:.25rem 0 0;padding-inline-start:1.1rem}
+.cambios li{overflow-wrap:anywhere;margin-block:.2rem}
+.cambios .cnt{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sparks{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.sparks li{display:grid;grid-template-columns:minmax(9rem,14rem) 8.5rem auto;gap:.5rem;align-items:center;font-size:.9rem}
+.spark{inline-size:132px;block-size:30px;display:block}
+.spark polyline{fill:none;stroke:var(--s1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark circle{fill:var(--s1);stroke:var(--surf);stroke-width:2}
+.pronostico{display:flex;gap:.6rem;align-items:flex-start;margin:0 0 .5rem}
+.pronostico svg{inline-size:1.3rem;block-size:1.3rem;flex:none;color:var(--aviso-fg)}
+.filtros{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border:1px solid var(--borde);border-radius:8px;padding:.5rem .85rem;margin:0 0 .75rem}
+.filtros legend{font-size:.8rem;font-weight:700;color:var(--ink2);padding-inline:.25rem}
+.filtros label{display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+.filtros input{inline-size:1.1rem;block-size:1.1rem;accent-color:var(--foco)}
+#detalle:has(#f-CRITICO:not(:checked)) tr[data-nivel="CRITICO"],
+#detalle:has(#f-AVISO:not(:checked)) tr[data-nivel="AVISO"],
+#detalle:has(#f-OK:not(:checked)) tr[data-nivel="OK"],
+#detalle:has(#f-NO_APLICA:not(:checked)) tr[data-nivel="NO_APLICA"]{display:none}
+.simulado{border-radius:10px;padding:.75rem 1.25rem;border:2px dashed var(--aviso-fg);background:var(--aviso-bg);color:var(--ink)}
+.sublinea{margin:.75rem 0 0}
+@media (forced-colors: active){
+  .tile,.banner,.tarjeta,.medidor{border:1px solid CanvasText}
+  .medidor .relleno{background:Highlight}
+  .tile{border-inline-start-width:6px}
+}
+@media (prefers-contrast: more){
+  :root{--borde:#767676;--rejilla:#8a8a8a}
+}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff}
+  .pagina{padding:0;max-inline-size:none;gap:1rem}
+  .vista{display:block!important}
+  .vistas{display:none}
+  .tabla-wrap{overflow:visible;max-block-size:none!important;border-color:#888}
+  thead th{position:static}
+  tr,.medidor-fila,.tile{break-inside:avoid}
+  h2{break-after:avoid}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-crit" viewBox="0 0 16 16"><path d="M5 1h6l4 4v6l-4 4H5l-4-4V5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 16 16"><path d="M8 1.5l7 12.5H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 8.3l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-na" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+<div class="pagina">
+<header class="tarjeta">
+  <div class="cab">
+    <div>
+      <h1>Chequeo diario de DBA</h1>
+      <p class="sub"><time datetime="2026-11-26">2026-11-26</time> · 41 hallazgos · laboratorio</p>
+    </div>
+    <p class="estado crit" role="status"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg><span>Estado global: CRÍTICO</span></p>
+  </div>
+  <p class="sub" style="margin-block:.75rem 1rem">3 crítico(s) y 4 aviso(s) requieren atención.</p>
+  <ul class="tiles" aria-label="Conteo de hallazgos por nivel">
+    <li class="tile crit"><span class="n">3</span><span class="t"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></li>
+    <li class="tile aviso"><span class="n">4</span><span class="t"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></li>
+    <li class="tile ok"><span class="n">28</span><span class="t"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></li>
+    <li class="tile na"><span class="n">6</span><span class="t"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></li>
+  </ul>
+</header>
+<nav class="vistas" aria-label="Vistas"><a href="#insights">Insights</a><a href="#espacio">Espacio</a><a href="#seguridad">Seguridad</a><a href="#disponibilidad">Disponibilidad</a><a href="#rendimiento">Rendimiento</a><a href="#detalle">Detalle</a></nav>
+<main style="display:grid;gap:1.5rem">
+
+<section class="vista" id="insights" aria-labelledby="t-insights">
+ <div class="apilado">
+  <div class="tarjeta">
+  <h2 id="t-insights">Requiere atención hoy <span class="cuenta">7 hallazgo(s), críticos primero</span></h2>
+  <h3>Principales riesgos</h3>
+  <ol class="riesgos">
+    <li class="riesgo crit">
+      <span class="num">Riesgo 1 · <span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></span>
+      <span class="titulo">bloqueos · PDB2 / sid 57</span>
+      <p>LAB_ESC9 espera 340 s a sid 41 (LAB_ESC9) por enq: TX - row lock contention</p>
+      <p class="chico"><b>Por qué importa:</b> Las sesiones que esperan no avanzan: la aplicación se queda colgada.</p>
+    </li>
+    <li class="riesgo crit">
+      <span class="num">Riesgo 2 · <span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></span>
+      <span class="titulo">tablespaces · PDB2 / TS_ESC1</span>
+      <p>96,5 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend</p>
+      <p class="chico"><b>Por qué importa:</b> Al llenarse, los INSERT y UPDATE de esa PDB fallan (ORA-01653 o ORA-01652).</p>
+    </li>
+    <li class="riesgo crit">
+      <span class="num">Riesgo 3 · <span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></span>
+      <span class="titulo">alert_log · CDB / ORA-00600</span>
+      <p>ORA-00600 aparece 1 vez en el alert log</p>
+      <p class="chico"><b>Por qué importa:</b> Los errores internos (ORA-00600, ORA-07445) suelen requerir un caso de soporte.</p>
+    </li>
+  </ol>
+  <h3 style="margin-top:1.25rem">Acciones prioritarias</h3>
+  <ol class="acciones">
+    <li class="accion-item crit"><span class="n">1.</span>
+      <div><p><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span> <b>PDB2 / sid 57</b> · Identificar la sesión que bloquea y avisar a su dueño; terminar la sesión solo con su confirmación.</p><pre>SELECT sid, serial#, username, blocking_session, event, seconds_in_wait FROM v$session WHERE blocking_session IS NOT NULL;</pre></div></li>
+    <li class="accion-item crit"><span class="n">2.</span>
+      <div><p><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span> <b>PDB2 / TS_ESC1</b> · Ampliar el tablespace o liberar espacio; confirmar el crecimiento esperado.</p><pre>ALTER SESSION SET CONTAINER = PDB2;
+ALTER TABLESPACE TS_ESC1 ADD DATAFILE SIZE 100M AUTOEXTEND ON NEXT 10M MAXSIZE 2G;  -- ejemplo: ajustar tamaños</pre></div></li>
+    <li class="accion-item crit"><span class="n">3.</span>
+      <div><p><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span> <b>CDB / ORA-00600</b> · Revisar el contexto en el alert log y el incidente en ADRCI; con ORA-00600/07445, abrir un caso de soporte.</p><pre>SELECT originating_timestamp, message_text FROM v$diag_alert_ext WHERE message_text LIKE &#39;%ORA-00600%&#39; ORDER BY originating_timestamp DESC FETCH FIRST 10 ROWS ONLY;</pre></div></li>
+    <li class="accion-item aviso"><span class="n">4.</span>
+      <div><p><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span> <b>PDB1 / TS_LLENO</b> · Ampliar el tablespace o liberar espacio; confirmar el crecimiento esperado.</p><pre>ALTER SESSION SET CONTAINER = PDB1;
+ALTER TABLESPACE TS_LLENO ADD DATAFILE SIZE 100M AUTOEXTEND ON NEXT 10M MAXSIZE 2G;  -- ejemplo: ajustar tamaños</pre></div></li>
+    <li class="accion-item aviso"><span class="n">5.</span>
+      <div><p><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span> <b>PDB1 / TS_AUTOEXT</b> · Subir el MAXSIZE del datafile o liberar espacio; confirmar el crecimiento esperado.</p><pre>ALTER SESSION SET CONTAINER = PDB1;
+ALTER DATABASE DATAFILE &#39;/opt/oracle/oradata/FREE/PDB1/ts_autoext01.dbf&#39; AUTOEXTEND ON NEXT 10M MAXSIZE &lt;nuevo, p. ej. 2G&gt;;  -- ejemplo: ajustar tamaños</pre></div></li>
+    <li class="accion-item aviso"><span class="n">6.</span>
+      <div><p><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span> <b>PDB1 / LAB_EXPIRA</b> · Revisar el origen (IP y equipo): ¿error de configuración o intento de acceso? No desbloquear sin confirmar.</p><pre>SELECT event_timestamp, userhost, os_username FROM unified_audit_trail WHERE return_code = 1017 AND dbusername = &#39;LAB_EXPIRA&#39; ORDER BY event_timestamp DESC FETCH FIRST 20 ROWS ONLY;</pre></div></li>
+    <li class="accion-item aviso"><span class="n">7.</span>
+      <div><p><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span> <b>PDB1 / LAB_EXPIRA</b> · Renovar la contraseña o ajustar el perfil antes de que venza.</p><pre>SELECT username, expiry_date, profile FROM dba_users WHERE username = &#39;LAB_EXPIRA&#39;;</pre></div></li>
+  </ol>
+  </div>
+
+  <div class="tarjeta" aria-labelledby="t-ayer" role="region">
+  <h2 id="t-ayer">Desde ayer</h2>
+  <p class="vacio" style="color:var(--ink2)"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg><span>Sin datos de ayer: no hay un <code>metricas.csv</code> de un día anterior en <code>salidas/</code>, así que no se puede decir qué cambió.</span></p>
+  </div>
+
+  <div class="tarjeta" role="region" aria-labelledby="t-pron">
+  <h2 id="t-pron">Pronóstico de llenado</h2>
+  <p class="vacio" style="color:var(--ink2)"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg><span>Sin histórico suficiente: hacen falta al menos 2 días con datos y un tablespace con crecimiento medible.</span></p>
+  <h3 style="margin-top:.75rem">Los 3 tablespaces más llenos (% de la capacidad real)</h3>
+  <ul class="sparks">
+    <li><span>PDB2 / TS_ESC1</span><span><span class="chico">sin histórico</span></span><b class="num">96,5 %</b></li>
+    <li><span>PDB1 / TS_LLENO</span><span><span class="chico">sin histórico</span></span><b class="num">90,6 %</b></li>
+    <li><span>PDB1 / TS_AUTOEXT</span><span><span class="chico">sin histórico</span></span><b class="num">90,3 %</b></li>
+  </ul>
+  </div>
+ </div>
+</section>
+
+<section class="vista" id="espacio" aria-labelledby="t-espacio">
+ <div class="apilado">
+  <div class="tarjeta">
+  <h2 id="t-espacio">Uso por tablespace <span class="cuenta">% de la capacidad REAL: lo que puede crecer según el MAXSIZE, el tope físico del datafile y el espacio libre del disco</span></h2>
+  <ul class="medidores"><li class="medidor-fila crit">
+  <span class="m-nombre">TS_ESC1<small>PDB2 · 10 MB usados de 10 MB de capacidad real · tamaño fijo, sin autoextend</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96.5" aria-valuetext="96,5 % de la capacidad real, CRÍTICO" aria-label="PDB2 TS_ESC1">
+    <span class="relleno" style="--p:96.5%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">96,5 % <span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></span>
+</li>
+<li class="medidor-fila aviso">
+  <span class="m-nombre">TS_LLENO<small>PDB1 · 9 MB usados de 10 MB de capacidad real · tamaño fijo, sin autoextend</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90.6" aria-valuetext="90,6 % de la capacidad real, AVISO" aria-label="PDB1 TS_LLENO">
+    <span class="relleno" style="--p:90.6%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">90,6 % <span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></span>
+</li>
+<li class="medidor-fila aviso">
+  <span class="m-nombre">TS_AUTOEXT<small>PDB1 · 18 MB usados de 20 MB de capacidad real · limitado por MAXSIZE (20 MB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90.3" aria-valuetext="90,3 % de la capacidad real, AVISO" aria-label="PDB1 TS_AUTOEXT">
+    <span class="relleno" style="--p:90.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">90,3 % <span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSAUX<small>CDB$ROOT · 412 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1.3" aria-valuetext="1,3 % de la capacidad real, OK" aria-label="CDB$ROOT SYSAUX">
+    <span class="relleno" style="--p:1.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">1,3 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSAUX<small>FREEPDB1 · 412 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1.3" aria-valuetext="1,3 % de la capacidad real, OK" aria-label="FREEPDB1 SYSAUX">
+    <span class="relleno" style="--p:1.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">1,3 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSAUX<small>PDB1 · 412 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1.3" aria-valuetext="1,3 % de la capacidad real, OK" aria-label="PDB1 SYSAUX">
+    <span class="relleno" style="--p:1.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">1,3 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSAUX<small>PDB2 · 412 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1.3" aria-valuetext="1,3 % de la capacidad real, OK" aria-label="PDB2 SYSAUX">
+    <span class="relleno" style="--p:1.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">1,3 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSAUX<small>PDB3 · 412 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="1.3" aria-valuetext="1,3 % de la capacidad real, OK" aria-label="PDB3 SYSAUX">
+    <span class="relleno" style="--p:1.3%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">1,3 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+</ul>
+  <details><summary>Ver los 10 tablespaces restantes</summary>
+    <ul class="medidores" style="margin-top:.5rem"><li class="medidor-fila ok">
+  <span class="m-nombre">SYSTEM<small>CDB$ROOT · 301 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.9" aria-valuetext="0,9 % de la capacidad real, OK" aria-label="CDB$ROOT SYSTEM">
+    <span class="relleno" style="--p:0.9%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,9 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSTEM<small>FREEPDB1 · 301 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.9" aria-valuetext="0,9 % de la capacidad real, OK" aria-label="FREEPDB1 SYSTEM">
+    <span class="relleno" style="--p:0.9%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,9 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSTEM<small>PDB1 · 301 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.9" aria-valuetext="0,9 % de la capacidad real, OK" aria-label="PDB1 SYSTEM">
+    <span class="relleno" style="--p:0.9%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,9 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSTEM<small>PDB2 · 301 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.9" aria-valuetext="0,9 % de la capacidad real, OK" aria-label="PDB2 SYSTEM">
+    <span class="relleno" style="--p:0.9%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,9 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">SYSTEM<small>PDB3 · 301 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.9" aria-valuetext="0,9 % de la capacidad real, OK" aria-label="PDB3 SYSTEM">
+    <span class="relleno" style="--p:0.9%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,9 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">UNDOTBS1<small>CDB$ROOT · 38 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.1" aria-valuetext="0,1 % de la capacidad real, OK" aria-label="CDB$ROOT UNDOTBS1">
+    <span class="relleno" style="--p:0.1%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,1 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">UNDOTBS1<small>FREEPDB1 · 38 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.1" aria-valuetext="0,1 % de la capacidad real, OK" aria-label="FREEPDB1 UNDOTBS1">
+    <span class="relleno" style="--p:0.1%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,1 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">UNDOTBS1<small>PDB1 · 38 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.1" aria-valuetext="0,1 % de la capacidad real, OK" aria-label="PDB1 UNDOTBS1">
+    <span class="relleno" style="--p:0.1%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,1 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">UNDOTBS1<small>PDB2 · 38 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.1" aria-valuetext="0,1 % de la capacidad real, OK" aria-label="PDB2 UNDOTBS1">
+    <span class="relleno" style="--p:0.1%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,1 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+<li class="medidor-fila ok">
+  <span class="m-nombre">UNDOTBS1<small>PDB3 · 38 MB usados de 32,0 GB de capacidad real · limitado por el tope físico del datafile (smallfile: 32,0 GB)</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0.1" aria-valuetext="0,1 % de la capacidad real, OK" aria-label="PDB3 UNDOTBS1">
+    <span class="relleno" style="--p:0.1%"></span>
+    <i class="umbral-aviso" style="--p:85%"></i><i class="umbral-critico" style="--p:95%"></i>
+  </div>
+  <span class="m-valor">0,1 % <span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></span>
+</li>
+</ul>
+  </details>
+  <p class="leyenda"><span><span class="marca" style="background:var(--aviso-fg)"></span>marca de aviso: 85 %</span><span><span class="marca" style="background:var(--crit-fg)"></span>marca de crítico: 95 %</span><span>ordenado de mayor a menor uso. Un autoextend UNLIMITED no es “sin límite”: lo frena el disco o el tope físico (smallfile ≈ 32 GB por datafile con bloque de 8K).</span></p>
+  </div>
+  <div class="tarjeta" role="region" aria-labelledby="t-fs">
+  <h2 id="t-fs">Filesystems y diskgroups donde viven los datafiles <span class="cuenta">el espacio libre es compartido</span></h2>
+  <div class="tabla-wrap" role="region" tabindex="0" aria-labelledby="t-fs">
+  <table>
+    <thead><tr><th scope="col">Dónde</th><th scope="col">Tipo</th><th scope="col">Libre</th><th scope="col">Total</th><th scope="col">Datafiles</th><th scope="col">Tablespaces</th></tr></thead>
+    <tbody>
+      <tr><th scope="row" style="white-space:normal">/opt/oracle/oradata</th><td data-label="Tipo">filesystem</td><td data-label="Libre" class="num">480,0 GB</td><td data-label="Total" class="num">500,0 GB</td><td data-label="Datafiles" class="num">18</td><td data-label="Tablespaces" class="num">18</td></tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+  <div class="tarjeta" id="tendencia" aria-labelledby="t-tend">
+  <h2 id="t-tend">Tendencia: días hasta llenarse</h2>
+  <p class="vacio" style="color:var(--ink2)"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg><span>Sin histórico suficiente: hacen falta al menos 2 días con datos en <code>salidas/</code> y un tablespace con crecimiento para dibujar la tendencia.</span></p>
+  </div>
+  <div class="tarjeta"><h2>Chequeos de espacio <span class="cuenta">20 chequeo(s) · 1 crítico(s) · 2 aviso(s)</span></h2>  <div class="tabla-wrap" role="region" tabindex="0" aria-label="Espacio">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / TS_ESC1</td>
+        <td data-label="Detalle" class="det">96,5 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend</td>
+        <td data-label="Valor" class="num">96,5 %</td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / TS_AUTOEXT</td>
+        <td data-label="Detalle" class="det">90,3 % de la capacidad real (20 MB); 18 MB usados de 10 MB asignados; limitado por MAXSIZE (20 MB)</td>
+        <td data-label="Valor" class="num">90,3 %</td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / TS_LLENO</td>
+        <td data-label="Detalle" class="det">90,6 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend</td>
+        <td data-label="Valor" class="num">90,6 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">particiones</td>
+        <td data-label="Dónde" class="donde">so / /</td>
+        <td data-label="Detalle" class="det">/ (overlay) al 3 % de 516047 MB</td>
+        <td data-label="Valor" class="num">3,0 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">1,3 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,9 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,1 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">1,3 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,9 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,1 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">1,3 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,9 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,1 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">1,3 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,9 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,1 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">1,3 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,9 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor" class="num">0,1 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">filesystems</td>
+        <td data-label="Dónde" class="donde">so / /opt/oracle/oradata</td>
+        <td data-label="Detalle" class="det">filesystem /opt/oracle/oradata: 480,0 GB libres compartidos por 18 datafile(s) de 18 tablespace(s); crecimiento comprometido por MAXSIZE finito 10 MB; 15 datafiles UNLIMITED compiten por 480,0 GB libres; el límite real es el disco</td>
+        <td data-label="Valor" class="num">480,0 GB libres</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+ </div>
+</section>
+
+<section class="vista" id="seguridad" aria-labelledby="t-seguridad">
+  <div class="tarjeta">
+  <h2 id="t-seguridad">Seguridad    <span class="cuenta">3 chequeo(s) · 2 aviso(s)</span></h2>
+  <div class="tabla-wrap" role="region" tabindex="0" aria-label="Seguridad">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">passwords</td>
+        <td data-label="Dónde" class="donde">PDB1 / LAB_EXPIRA</td>
+        <td data-label="Detalle" class="det">la contraseña vence en 2,0 días</td>
+        <td data-label="Valor" class="num">2,0 días</td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">logins_fallidos</td>
+        <td data-label="Dónde" class="donde">PDB1 / LAB_EXPIRA</td>
+        <td data-label="Detalle" class="det">3 logins fallidos (ORA-01017) desde IP 192.0.2.10 (equipo cliente-3f9a1c)</td>
+        <td data-label="Valor" class="num">3 intentos</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">cuentas</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">ninguna cuenta de usuario bloqueada ni expirada</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+</section>
+<section class="vista" id="disponibilidad" aria-labelledby="t-disponibilidad">
+  <div class="tarjeta">
+  <h2 id="t-disponibilidad">Disponibilidad    <span class="cuenta">6 chequeo(s)</span></h2>
+  <div class="tabla-wrap" role="region" tabindex="0" aria-label="Disponibilidad y backups">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">FREE</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">FREEPDB1</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB1</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB2</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB3</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">todos los servicios definidos están activos</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+</section>
+<section class="vista" id="rendimiento" aria-labelledby="t-rendimiento">
+  <div class="tarjeta">
+  <h2 id="t-rendimiento">Rendimiento    <span class="cuenta">6 chequeo(s) · 2 crítico(s)</span></h2>
+  <div class="tabla-wrap" role="region" tabindex="0" aria-label="Rendimiento">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">alert_log</td>
+        <td data-label="Dónde" class="donde">CDB / ORA-00600</td>
+        <td data-label="Detalle" class="det">ORA-00600 aparece 1 vez en el alert log</td>
+        <td data-label="Valor" class="num">1 vez</td>
+      </tr>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">bloqueos</td>
+        <td data-label="Dónde" class="donde">PDB2 / sid 57</td>
+        <td data-label="Detalle" class="det">LAB_ESC9 espera 340 s a sid 41 (LAB_ESC9) por enq: TX - row lock contention</td>
+        <td data-label="Valor" class="num">340 s</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">jobs</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin jobs fallidos en la ventana</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">invalidos</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin objetos inválidos de usuario</td>
+        <td data-label="Valor" class="num">-</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">limites</td>
+        <td data-label="Dónde" class="donde">CDB / processes</td>
+        <td data-label="Detalle" class="det">95 de 200 (48 %)</td>
+        <td data-label="Valor" class="num">47,5 %</td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">limites</td>
+        <td data-label="Dónde" class="donde">CDB / sessions</td>
+        <td data-label="Detalle" class="det">121 de 322 (38 %)</td>
+        <td data-label="Valor" class="num">37,6 %</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+</section>
+
+<section class="vista" id="detalle" aria-labelledby="t-detalle">
+  <div class="tarjeta">
+  <h2 id="t-detalle">Detalle de todos los chequeos <span class="cuenta">41 hallazgos</span></h2>
+  <fieldset class="filtros"><legend>Mostrar niveles</legend>
+<label for="f-CRITICO"><input type="checkbox" id="f-CRITICO" checked> CRÍTICO (3)</label><label for="f-AVISO"><input type="checkbox" id="f-AVISO" checked> AVISO (4)</label><label for="f-OK"><input type="checkbox" id="f-OK" checked> OK (28)</label><label for="f-NO_APLICA"><input type="checkbox" id="f-NO_APLICA"> NO APLICA (6)</label>  </fieldset>
+  <div class="tabla-wrap acotada" role="region" tabindex="0" aria-labelledby="t-detalle">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor y umbral</th></tr></thead>
+    <tbody>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / TS_ESC1</td>
+        <td data-label="Detalle" class="det">96,5 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend</td>
+        <td data-label="Valor y umbral"><b class="num">96,5 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">alert_log</td>
+        <td data-label="Dónde" class="donde">CDB / ORA-00600</td>
+        <td data-label="Detalle" class="det">ORA-00600 aparece 1 vez en el alert log</td>
+        <td data-label="Valor y umbral"><b class="num">1 vez</b><br><span class="chico">crítico: ORA- de la lista de críticos; el resto, aviso</span></td>
+      </tr>
+      <tr class="crit" data-nivel="CRITICO">
+        <th scope="row"><span class="badge crit"><svg aria-hidden="true" focusable="false"><use href="#i-crit"/></svg>CRÍTICO</span></th>
+        <td data-label="Chequeo" class="nombre">bloqueos</td>
+        <td data-label="Dónde" class="donde">PDB2 / sid 57</td>
+        <td data-label="Detalle" class="det">LAB_ESC9 espera 340 s a sid 41 (LAB_ESC9) por enq: TX - row lock contention</td>
+        <td data-label="Valor y umbral"><b class="num">340 s</b><br><span class="chico">aviso ≥ 60 s, crítico ≥ 300 s</span></td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">passwords</td>
+        <td data-label="Dónde" class="donde">PDB1 / LAB_EXPIRA</td>
+        <td data-label="Detalle" class="det">la contraseña vence en 2,0 días</td>
+        <td data-label="Valor y umbral"><b class="num">2,0 días</b><br><span class="chico">aviso ≤ 7 d, crítico ≤ 1 d</span></td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / TS_AUTOEXT</td>
+        <td data-label="Detalle" class="det">90,3 % de la capacidad real (20 MB); 18 MB usados de 10 MB asignados; limitado por MAXSIZE (20 MB)</td>
+        <td data-label="Valor y umbral"><b class="num">90,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / TS_LLENO</td>
+        <td data-label="Detalle" class="det">90,6 % usado de 10 MB; libre &lt;1 MB; tamaño fijo, sin autoextend</td>
+        <td data-label="Valor y umbral"><b class="num">90,6 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="aviso" data-nivel="AVISO">
+        <th scope="row"><span class="badge aviso"><svg aria-hidden="true" focusable="false"><use href="#i-aviso"/></svg>AVISO</span></th>
+        <td data-label="Chequeo" class="nombre">logins_fallidos</td>
+        <td data-label="Dónde" class="donde">PDB1 / LAB_EXPIRA</td>
+        <td data-label="Detalle" class="det">3 logins fallidos (ORA-01017) desde IP 192.0.2.10 (equipo cliente-3f9a1c)</td>
+        <td data-label="Valor y umbral"><b class="num">3 intentos</b><br><span class="chico">aviso ≥ 3, crítico ≥ 50</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">particiones</td>
+        <td data-label="Dónde" class="donde">so / /</td>
+        <td data-label="Detalle" class="det">/ (overlay) al 3 % de 516047 MB</td>
+        <td data-label="Valor y umbral"><b class="num">3,0 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">FREE</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">FREEPDB1</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB1</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB2</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">PDB3</td>
+        <td data-label="Detalle" class="det">conexión correcta</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">cuentas</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">ninguna cuenta de usuario bloqueada ni expirada</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">-</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">jobs</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin jobs fallidos en la ventana</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">-</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">servicios</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">todos los servicios definidos están activos</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">debe conectar</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">invalidos</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin objetos inválidos de usuario</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">aviso ≥ 1 objeto</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">limites</td>
+        <td data-label="Dónde" class="donde">CDB / processes</td>
+        <td data-label="Detalle" class="det">95 de 200 (48 %)</td>
+        <td data-label="Valor y umbral"><b class="num">47,5 %</b><br><span class="chico">aviso ≥ 80 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">limites</td>
+        <td data-label="Dónde" class="donde">CDB / sessions</td>
+        <td data-label="Detalle" class="det">121 de 322 (38 %)</td>
+        <td data-label="Valor y umbral"><b class="num">37,6 %</b><br><span class="chico">aviso ≥ 80 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">1,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,9 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">CDB$ROOT / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,1 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">1,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,9 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">FREEPDB1 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,1 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">1,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,9 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB1 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,1 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">1,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,9 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB2 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,1 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / SYSAUX</td>
+        <td data-label="Detalle" class="det">1,3 % de la capacidad real (32,0 GB); 412 MB usados de 430 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">1,3 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / SYSTEM</td>
+        <td data-label="Detalle" class="det">0,9 % de la capacidad real (32,0 GB); 301 MB usados de 305 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,9 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">tablespaces</td>
+        <td data-label="Dónde" class="donde">PDB3 / UNDOTBS1</td>
+        <td data-label="Detalle" class="det">0,1 % de la capacidad real (32,0 GB); 38 MB usados de 100 MB asignados; limitado por el tope físico del datafile (smallfile: 32,0 GB)</td>
+        <td data-label="Valor y umbral"><b class="num">0,1 %</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="ok" data-nivel="OK">
+        <th scope="row"><span class="badge ok"><svg aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>OK</span></th>
+        <td data-label="Chequeo" class="nombre">filesystems</td>
+        <td data-label="Dónde" class="donde">so / /opt/oracle/oradata</td>
+        <td data-label="Detalle" class="det">filesystem /opt/oracle/oradata: 480,0 GB libres compartidos por 18 datafile(s) de 18 tablespace(s); crecimiento comprometido por MAXSIZE finito 10 MB; 15 datafiles UNLIMITED compiten por 480,0 GB libres; el límite real es el disco</td>
+        <td data-label="Valor y umbral"><b class="num">480,0 GB libres</b><br><span class="chico">aviso: comprometido &gt; libre; crítico: además uso ≥ 85 %</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">asm</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin diskgroups ASM (instancia con sistema de archivos)</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">aviso ≥ 85 %, crítico ≥ 95 %</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">backups</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">backup RMAN no requerido en este entorno (lab sin RMAN)</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">máximo 24 h sin backup</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">fra</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">FRA no configurada (db_recovery_file_dest vacío)</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">aviso ≥ 80 %, crítico ≥ 90 %</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">rac</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">instancia única (sin RAC)</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">-</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">data_guard</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin configuración de Data Guard</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">-</span></td>
+      </tr>
+      <tr class="na" data-nivel="NO_APLICA">
+        <th scope="row"><span class="badge na"><svg aria-hidden="true" focusable="false"><use href="#i-na"/></svg>NO APLICA</span></th>
+        <td data-label="Chequeo" class="nombre">tendencia</td>
+        <td data-label="Dónde" class="donde">-</td>
+        <td data-label="Detalle" class="det">sin histórico suficiente (hacen falta 2 días con datos)</td>
+        <td data-label="Valor y umbral"><b class="num">-</b><br><span class="chico">aviso ≤ 30 d, crítico ≤ 7 d</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  </div>
+</section>
+</main>
+
+<footer class="tarjeta pie" id="pie">
+  <h2>Datos del chequeo</h2>
+  <dl>
+    <dt>Versión</dt><dd>dba-chequeo 3.0 (insights y capacidad real)</dd>
+    <dt>Duración del chequeo</dt><dd>11,8 s</dd>
+    <dt>Destinos</dt><dd>127.0.0.1:1521 · CDB FREE · PDB FREEPDB1, PDB1, PDB2, PDB3<br>Sistema operativo vía contenedor (container exec oracle-free)</dd>
+    <dt>Unidades</dt><dd>1 GB = 1024 MB (base 1024); MB sin decimales, GB y TB con uno; los porcentajes usan coma decimal</dd>
+    <dt>Sanitización</dt><dd>equipos cliente de los logins fallidos ocultos (cliente-&lt;hash&gt;)</dd>
+  </dl>
+  <h3 style="font-size:.95rem;margin:1rem 0 0">Umbrales usados</h3>
+  <dl class="umbrales"><div><dt>tablespace_aviso</dt><dd>85</dd></div><div><dt>tablespace_critico</dt><dd>95</dd></div><div><dt>particion_aviso</dt><dd>85</dd></div><div><dt>particion_critico</dt><dd>95</dd></div><div><dt>asm_aviso</dt><dd>85</dd></div><div><dt>asm_critico</dt><dd>95</dd></div><div><dt>fra_aviso</dt><dd>80</dd></div><div><dt>fra_critico</dt><dd>90</dd></div><div><dt>procesos_aviso</dt><dd>80</dd></div><div><dt>procesos_critico</dt><dd>95</dd></div><div><dt>password_dias_aviso</dt><dd>7</dd></div><div><dt>password_dias_critico</dt><dd>1</dd></div><div><dt>logins_fallidos_aviso</dt><dd>3</dd></div><div><dt>logins_fallidos_critico</dt><dd>50</dd></div><div><dt>bloqueo_aviso_seg</dt><dd>60</dd></div><div><dt>bloqueo_critico_seg</dt><dd>300</dd></div><div><dt>invalidos_aviso</dt><dd>1</dd></div><div><dt>backup_horas</dt><dd>24</dd></div><div><dt>ventana_horas</dt><dd>24</dd></div><div><dt>tendencia_dias</dt><dd>14</dd></div><div><dt>tendencia_aviso_dias</dt><dd>30</dd></div><div><dt>tendencia_critico_dias</dt><dd>7</dd></div><div><dt>backup_requerido</dt><dd>false</dd></div></dl>
+</footer>
+</div>
+</body>
+</html>

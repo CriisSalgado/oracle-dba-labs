@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Chequeo diario de DBA {{ fecha }}: {{ peor_txt }}</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#f3f4f6;--surf:#fff;--ink:#191919;--ink2:#595959;--borde:#c4c8ce;--rejilla:#e7e7e7;--code:#f1f3f5;--foco:#1757ac;
+  --crit-fg:#a31a1c;--crit-bg:#fdeaea;--crit-mk:#dc3c3d;
+  --aviso-fg:#7a4a00;--aviso-bg:#fff3cf;--aviso-mk:#fbb315;
+  --ok-fg:#006c10;--ok-bg:#e6f4e8;--ok-mk:#0aac23;
+  --na-fg:#595959;--na-bg:#eef0f2;--na-mk:#8c8c8c;
+  --track:#e3e6ea;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root{
+    --page:#0b0b0b;--surf:#191919;--ink:#efefef;--ink2:#a6a6a6;--borde:#474747;--rejilla:#303030;--code:#101010;--foco:#84b9f3;
+    --crit-fg:#ff9d9e;--crit-bg:#3b1a1b;--crit-mk:#dc3c3d;
+    --aviso-fg:#fbb315;--aviso-bg:#352a0b;--aviso-mk:#fbb315;
+    --ok-fg:#53c556;--ok-bg:#112b18;--ok-mk:#0aac23;
+    --na-fg:#a6a6a6;--na-bg:#262626;--na-mk:#6b6b6b;
+    --track:#2b2b2b;
+    --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pagina{max-inline-size:1180px;margin-inline:auto;padding:clamp(.75rem,3vw,2rem);display:grid;gap:1.5rem}
+h1{font-size:clamp(1.4rem,1rem + 1.6vw,2rem);margin:0;line-height:1.2}
+h2{font-size:1.2rem;margin:0 0 .75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.sub{color:var(--ink2);margin:.25rem 0 0}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.tarjeta{background:var(--surf);border:1px solid var(--borde);border-radius:10px;padding:clamp(.75rem,2vw,1.25rem)}
+.cab{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.estado{display:inline-flex;align-items:center;gap:.6rem;font-size:1.25rem;font-weight:700;padding:.5rem 1rem;border-radius:999px;border:2px solid currentColor;margin:0}
+.estado svg{inline-size:1.5rem;block-size:1.5rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.75rem;list-style:none;margin:0;padding:0}
+.tile{border-radius:10px;padding:.75rem 1rem;border:1px solid var(--borde);background:var(--surf);border-inline-start:6px solid var(--mk)}
+.tile .n{display:block;font-size:2.25rem;font-weight:700;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile .t{display:flex;align-items:center;gap:.35rem;font-weight:600;color:var(--fg)}
+.tile svg,.badge svg{inline-size:1em;block-size:1em;flex:none}
+.crit{--fg:var(--crit-fg);--bg:var(--crit-bg);--mk:var(--crit-mk)}
+.aviso{--fg:var(--aviso-fg);--bg:var(--aviso-bg);--mk:var(--aviso-mk)}
+.ok{--fg:var(--ok-fg);--bg:var(--ok-bg);--mk:var(--ok-mk)}
+.na{--fg:var(--na-fg);--bg:var(--na-bg);--mk:var(--na-mk)}
+.estado{color:var(--fg);background:var(--bg)}
+.badge{display:inline-flex;align-items:center;gap:.3em;padding:.1em .6em;border-radius:999px;font-size:.8rem;font-weight:700;color:var(--fg);background:var(--bg);border:1px solid currentColor;white-space:nowrap}
+.banner{border-radius:10px;padding:1rem 1.25rem;border:2px solid var(--fg);background:var(--bg);color:var(--ink)}
+.banner h2{color:var(--fg)}
+.banner h2 svg{inline-size:1.4rem;block-size:1.4rem}
+.banner code{overflow-wrap:anywhere}
+.vacio{display:flex;gap:.6rem;align-items:center;color:var(--ink);padding:.5rem 0;margin:0}
+.vacio svg{inline-size:1.4rem;block-size:1.4rem;color:var(--ok-fg);flex:none}
+.tabla-wrap{overflow:auto;max-inline-size:100%;container-type:inline-size;border:1px solid var(--borde);border-radius:8px;background:var(--surf)}
+.tabla-wrap.acotada{max-block-size:min(34rem,80vh)}
+table{border-collapse:separate;border-spacing:0;inline-size:100%;font-size:.9rem}
+th,td{padding:.55rem .75rem;text-align:start;vertical-align:top;border-block-end:1px solid var(--rejilla)}
+thead th{position:sticky;inset-block-start:0;z-index:1;background:var(--surf);border-block-end:2px solid var(--borde);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+tbody tr:last-child>*{border-block-end:0}
+tbody tr.crit>:first-child{box-shadow:inset 5px 0 0 var(--crit-mk)}
+tbody tr.aviso>:first-child{box-shadow:inset 5px 0 0 var(--aviso-mk)}
+tbody th{font-weight:400;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.nombre{font-weight:600}
+.donde{overflow-wrap:break-word;min-inline-size:9rem}
+.det{overflow-wrap:anywhere;color:var(--ink)}
+.chico{font-size:.8rem;color:var(--ink2)}
+.accion p{margin:0 0 .35rem}
+pre{margin:0;padding:.4rem .6rem;background:var(--code);border:1px solid var(--rejilla);border-radius:6px;font-size:.78rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+@container (width < 640px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tbody tr{margin:.75rem;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+  tbody th{background:var(--bg,var(--na-bg));padding:.5rem .75rem;border-block-end:1px solid var(--borde)}
+  td{border-block-end:1px solid var(--rejilla)}
+  td::before{content:attr(data-label);display:block;margin-block-end:.15rem;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+  tbody tr:last-child>*{border-block-end:1px solid var(--rejilla)}
+  tbody tr.crit>:first-child,tbody tr.aviso>:first-child{box-shadow:none}
+  tbody tr.crit{border-inline-start:6px solid var(--crit-mk)}
+  tbody tr.aviso{border-inline-start:6px solid var(--aviso-mk)}
+}
+.medidores{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;container-type:inline-size}
+.medidor-fila{display:grid;grid-template-columns:minmax(10rem,16rem) 1fr 13rem;gap:.25rem .75rem;align-items:center}
+.m-nombre{overflow-wrap:anywhere;font-size:.9rem}
+.m-nombre small{color:var(--ink2);display:block;font-size:.75rem}
+.m-valor{display:flex;gap:.4rem;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums;font-size:.9rem;font-weight:600;white-space:nowrap}
+.medidor{position:relative;block-size:.875rem;background:var(--track);border-radius:999px;border:1px solid var(--borde)}
+.medidor .relleno{position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--p);min-inline-size:.2rem;background:var(--mk);border-radius:999px}
+.medidor i{position:absolute;inset-block:-4px;inset-inline-start:var(--p);inline-size:2px;margin-inline-start:-1px;background:var(--ink)}
+.medidor i.umbral-aviso{background:var(--aviso-fg)}
+.medidor i.umbral-critico{background:var(--crit-fg)}
+.leyenda{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.8rem;color:var(--ink2);margin:.75rem 0 0}
+.marca{display:inline-block;inline-size:2px;block-size:.9em;vertical-align:-.1em;margin-inline-end:.35em}
+@container (width < 560px){
+  .medidor-fila{grid-template-columns:1fr auto}
+  .medidor-fila .medidor{grid-column:1/-1;order:3}
+}
+details{margin-top:.75rem}
+summary{cursor:pointer;font-weight:600;padding:.25rem 0}
+.grafico-tendencia{inline-size:100%;block-size:auto;max-inline-size:900px;display:block}
+.grafico-tendencia text{fill:var(--ink2);font:11px system-ui,-apple-system,"Segoe UI",sans-serif}
+.grafico-tendencia .etq{fill:var(--ink);font-size:11.5px;font-weight:600}
+.grafico-tendencia .rejilla{stroke:var(--rejilla);stroke-width:1}
+.grafico-tendencia .umbral{stroke-width:1;stroke-dasharray:4 4}
+.grafico-tendencia .u-aviso{stroke:var(--aviso-fg)}
+.grafico-tendencia .u-critico,.grafico-tendencia .u-lleno{stroke:var(--crit-fg)}
+.grafico-tendencia .hoy{stroke:var(--ink2);stroke-width:1}
+.grafico-tendencia .linea{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grafico-tendencia .proyeccion{fill:none;stroke-width:2;stroke-dasharray:6 5}
+.grafico-tendencia .punto{stroke:var(--surf);stroke-width:2}
+.grafico-tendencia .llenado{fill:var(--surf);stroke-width:2.5}
+.s1{stroke:var(--s1);fill:var(--s1)}.s2{stroke:var(--s2);fill:var(--s2)}.s3{stroke:var(--s3);fill:var(--s3)}.s4{stroke:var(--s4);fill:var(--s4)}.s5{stroke:var(--s5);fill:var(--s5)}
+.grafico-tendencia .punto.s1,.grafico-tendencia .punto.s2,.grafico-tendencia .punto.s3,.grafico-tendencia .punto.s4,.grafico-tendencia .punto.s5{stroke:var(--surf)}
+.grafico-tendencia .llenado.s1,.grafico-tendencia .llenado.s2,.grafico-tendencia .llenado.s3,.grafico-tendencia .llenado.s4,.grafico-tendencia .llenado.s5{fill:var(--surf)}
+.grafico-tendencia polyline.s1,.grafico-tendencia polyline.s2,.grafico-tendencia polyline.s3,.grafico-tendencia polyline.s4,.grafico-tendencia polyline.s5,.grafico-tendencia line.s1,.grafico-tendencia line.s2,.grafico-tendencia line.s3,.grafico-tendencia line.s4,.grafico-tendencia line.s5{fill:none}
+.clave{display:inline-block;inline-size:1.5rem;block-size:0;border-block-start:3px solid var(--c);vertical-align:middle;margin-inline-end:.4rem}
+.clave.s1{--c:var(--s1)}.clave.s2{--c:var(--s2)}.clave.s3{--c:var(--s3)}.clave.s4{--c:var(--s4)}.clave.s5{--c:var(--s5)}
+.cuenta{font-size:.85rem;font-weight:400;color:var(--ink2)}
+.pie dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:0;font-size:.85rem}
+.pie dt{color:var(--ink2)}.pie dd{margin:0;overflow-wrap:anywhere}
+.pie dl.umbrales{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.15rem 1.5rem;font-size:.8rem;margin:.5rem 0 0}
+.umbrales div{display:flex;justify-content:space-between;gap:.5rem;border-block-end:1px dotted var(--rejilla)}
+.umbrales dd{font-variant-numeric:tabular-nums}
+/* Vistas sin JS: la primera (Insights) se ve por defecto; cada enlace de la nav activa su sección con :target. */
+.vista{display:none}
+#insights{display:block}
+.vista:target{display:block}
+:has(.vista:target) #insights:not(:target){display:none}
+.vista{scroll-margin-block-start:4.5rem}
+.vistas{position:sticky;inset-block-start:0;z-index:5;display:flex;flex-wrap:wrap;gap:.25rem;padding:.4rem;background:var(--surf);border:1px solid var(--borde);border-radius:10px}
+.vistas a{display:inline-block;padding:.45rem .9rem;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;border-block-end:3px solid transparent}
+.vistas a:hover{background:var(--na-bg)}
+.pagina:not(:has(.vista:target)) .vistas a[href="#insights"],
+.pagina:has(#insights:target) .vistas a[href="#insights"],
+.pagina:has(#espacio:target) .vistas a[href="#espacio"],
+.pagina:has(#seguridad:target) .vistas a[href="#seguridad"],
+.pagina:has(#disponibilidad:target) .vistas a[href="#disponibilidad"],
+.pagina:has(#rendimiento:target) .vistas a[href="#rendimiento"],
+.pagina:has(#detalle:target) .vistas a[href="#detalle"]{border-block-end-color:var(--foco);background:var(--na-bg)}
+.apilado{display:grid;gap:1.25rem}
+h3{font-size:1.05rem;margin:0 0 .5rem}
+.riesgos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.75rem}
+.riesgo{border:1px solid var(--borde);border-inline-start:6px solid var(--mk);border-radius:10px;padding:.75rem 1rem;background:var(--surf);display:grid;gap:.35rem;align-content:start}
+.riesgo .num{font-size:.8rem;font-weight:700;color:var(--ink2)}
+.riesgo .titulo{font-weight:700;overflow-wrap:anywhere}
+.riesgo p{margin:0;overflow-wrap:anywhere}
+.acciones{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
+.accion-item{display:grid;grid-template-columns:2rem 1fr;gap:.25rem .75rem;padding:.6rem .75rem;border:1px solid var(--borde);border-inline-start:6px solid var(--mk);border-radius:10px;background:var(--surf)}
+.accion-item .n{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.accion-item p{margin:0 0 .35rem}
+.cambios{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem}
+.cambios section{border:1px solid var(--borde);border-radius:10px;padding:.6rem .85rem;background:var(--surf)}
+.cambios ul{margin:.25rem 0 0;padding-inline-start:1.1rem}
+.cambios li{overflow-wrap:anywhere;margin-block:.2rem}
+.cambios .cnt{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sparks{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.sparks li{display:grid;grid-template-columns:minmax(9rem,14rem) 8.5rem auto;gap:.5rem;align-items:center;font-size:.9rem}
+.spark{inline-size:132px;block-size:30px;display:block}
+.spark polyline{fill:none;stroke:var(--s1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark circle{fill:var(--s1);stroke:var(--surf);stroke-width:2}
+.pronostico{display:flex;gap:.6rem;align-items:flex-start;margin:0 0 .5rem}
+.pronostico svg{inline-size:1.3rem;block-size:1.3rem;flex:none;color:var(--aviso-fg)}
+.filtros{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border:1px solid var(--borde);border-radius:8px;padding:.5rem .85rem;margin:0 0 .75rem}
+.filtros legend{font-size:.8rem;font-weight:700;color:var(--ink2);padding-inline:.25rem}
+.filtros label{display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+.filtros input{inline-size:1.1rem;block-size:1.1rem;accent-color:var(--foco)}
+#detalle:has(#f-CRITICO:not(:checked)) tr[data-nivel="CRITICO"],
+#detalle:has(#f-AVISO:not(:checked)) tr[data-nivel="AVISO"],
+#detalle:has(#f-OK:not(:checked)) tr[data-nivel="OK"],
+#detalle:has(#f-NO_APLICA:not(:checked)) tr[data-nivel="NO_APLICA"]{display:none}
+.simulado{border-radius:10px;padding:.75rem 1.25rem;border:2px dashed var(--aviso-fg);background:var(--aviso-bg);color:var(--ink)}
+.sublinea{margin:.75rem 0 0}
+@media (forced-colors: active){
+  .tile,.banner,.tarjeta,.medidor{border:1px solid CanvasText}
+  .medidor .relleno{background:Highlight}
+  .tile{border-inline-start-width:6px}
+}
+@media (prefers-contrast: more){
+  :root{--borde:#767676;--rejilla:#8a8a8a}
+}
+@media print{
+  :root{color-scheme:light}
+  body{background:#fff}
+  .pagina{padding:0;max-inline-size:none;gap:1rem}
+  .vista{display:block!important}
+  .vistas{display:none}
+  .tabla-wrap{overflow:visible;max-block-size:none!important;border-color:#888}
+  thead th{position:static}
+  tr,.medidor-fila,.tile{break-inside:avoid}
+  h2{break-after:avoid}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-crit" viewBox="0 0 16 16"><path d="M5 1h6l4 4v6l-4 4H5l-4-4V5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 16 16"><path d="M8 1.5l7 12.5H1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 6v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 8.3l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-na" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 2"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+{% macro icono(clase) %}<svg aria-hidden="true" focusable="false"><use href="#i-{{ clase }}"/></svg>{% endmacro %}
+{% macro badge(clase, texto) %}<span class="badge {{ clase }}">{{ icono(clase) }}{{ texto }}</span>{% endmacro %}
+{% macro fila_medidor(m, aviso_pct, critico_pct) %}
+<li class="medidor-fila {{ m.clase }}">
+  <span class="m-nombre">{{ m.nombre }}{% if m.temporal %} (temporal){% endif %}<small>{{ m.pdb }} · {{ m.detalle }}</small></span>
+  <div class="medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ '%.1f'|format(m.pct) }}" aria-valuetext="{{ m.txt }} de la capacidad real, {{ m.nivel_txt }}" aria-label="{{ m.pdb }} {{ m.nombre }}">
+    <span class="relleno" style="--p:{{ '%.1f'|format(m.pct) }}%"></span>
+    <i class="umbral-aviso" style="--p:{{ aviso_pct }}%"></i><i class="umbral-critico" style="--p:{{ critico_pct }}%"></i>
+  </div>
+  <span class="m-valor">{{ m.txt }} {{ badge(m.clase, m.nivel_txt) }}</span>
+</li>
+{% endmacro %}
+{% macro tabla_area(a) %}
+  <div class="tabla-wrap{% if a.acotada %} acotada{% endif %}" role="region" tabindex="0" aria-label="{{ a.nombre }}">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor</th></tr></thead>
+    <tbody>
+    {% for f in a.filas %}
+      <tr class="{{ f.clase }}" data-nivel="{{ f.nivel }}">
+        <th scope="row">{{ badge(f.clase, f.nivel_txt) }}</th>
+        <td data-label="Chequeo" class="nombre">{{ f.chequeo }}</td>
+        <td data-label="Dónde" class="donde">{{ f.donde }}</td>
+        <td data-label="Detalle" class="det">{{ f.detalle }}</td>
+        <td data-label="Valor" class="num">{{ f.valor }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+{% endmacro %}
+{% macro lista_cambios(titulo, items, clase) %}
+<section class="{{ clase }}" aria-label="{{ titulo }}">
+  <h4 style="margin:0;font-size:.9rem">{{ titulo }}</h4>
+  <span class="cnt">{{ items|length }}</span>
+  {% if items %}<ul>{% for x in items[:6] %}<li><b>{{ x.chequeo }}</b> {{ x.destino if x.destino != '-' else '' }} {{ x.objeto }}{% if x.antes != x.ahora %} <span class="chico">({{ x.antes }} → {{ x.ahora }})</span>{% endif %}</li>{% endfor %}{% if items|length > 6 %}<li class="chico">… y {{ items|length - 6 }} más (vista Detalle)</li>{% endif %}</ul>{% endif %}
+</section>
+{% endmacro %}
+<div class="pagina">
+<header class="tarjeta">
+  <div class="cab">
+    <div>
+      <h1>Chequeo diario de DBA</h1>
+      <p class="sub"><time datetime="{{ fecha }}">{{ fecha }}</time> · {{ total }} hallazgos · laboratorio</p>
+    </div>
+    <p class="estado {{ peor_clase }}" role="status">{{ icono(peor_clase) }}<span>Estado global: {{ peor_txt }}</span></p>
+  </div>
+  <p class="sub" style="margin-block:.75rem 1rem">{{ resumen }}.</p>
+  <ul class="tiles" aria-label="Conteo de hallazgos por nivel">
+  {% for n in niveles %}
+    <li class="tile {{ nivel_clase[n] }}"><span class="n">{{ cuentas[n] }}</span><span class="t">{{ icono(nivel_clase[n]) }}{{ nivel_txt[n] }}</span></li>
+  {% endfor %}
+  </ul>
+</header>
+<nav class="vistas" aria-label="Vistas">{% for clave, nombre in vistas %}<a href="#{{ clave }}">{{ nombre }}</a>{% endfor %}</nav>
+<main style="display:grid;gap:1.5rem">
+{% if sin_datos %}
+<section class="banner crit" role="alert" aria-labelledby="t-sindatos">
+  <h2 id="t-sindatos">{{ icono('crit') }}Sin datos de la base de datos</h2>
+  <p style="margin:0 0 .5rem"><strong>No se pudo conectar al CDB</strong>, así que los chequeos SQL (espacio, seguridad, rendimiento, backups) no se ejecutaron: lo que ves abajo es solo lo que no depende de la base. Un “OK” aquí no significa que la base esté sana.</p>
+  <p style="margin:0">Motivo: <code>{{ sin_datos.motivo }}</code></p>
+</section>
+{% endif %}
+{% if simulado %}
+<p class="simulado" role="note"><b>Datos simulados.</b> {{ simulado }}</p>
+{% endif %}
+
+<section class="vista" id="insights" aria-labelledby="t-insights">
+ <div class="apilado">
+  <div class="tarjeta">
+  <h2 id="t-insights">Requiere atención hoy <span class="cuenta">{{ atencion|length }} hallazgo(s), críticos primero</span></h2>
+  {% if insights.riesgos %}
+  <h3>Principales riesgos</h3>
+  <ol class="riesgos">
+  {% for r in insights.riesgos %}
+    <li class="riesgo {{ r.clase }}">
+      <span class="num">Riesgo {{ r.n }} · {{ badge(r.clase, r.nivel_txt) }}</span>
+      <span class="titulo">{{ r.chequeo }} · {{ r.donde }}</span>
+      <p>{{ r.detalle }}</p>
+      <p class="chico"><b>Por qué importa:</b> {{ r.porque }}</p>
+    </li>
+  {% endfor %}
+  </ol>
+  <h3 style="margin-top:1.25rem">Acciones prioritarias</h3>
+  <ol class="acciones">
+  {% for a in insights.acciones %}
+    <li class="accion-item {{ a.clase }}"><span class="n">{{ a.n }}.</span>
+      <div><p>{{ badge(a.clase, a.nivel_txt) }} <b>{{ a.donde }}</b> · {{ a.texto }}</p>{% if a.sql %}<pre>{{ a.sql }}</pre>{% endif %}</div></li>
+  {% endfor %}
+  </ol>
+  {% if insights.acciones_resto %}<p class="chico sublinea">… y {{ insights.acciones_resto }} acción(es) más en la vista Detalle.</p>{% endif %}
+  {% else %}
+  <p class="vacio">{{ icono('ok') }}<span><b>Sin hallazgos.</b> Ningún chequeo en AVISO ni CRÍTICO.</span></p>
+  {% endif %}
+  </div>
+
+  <div class="tarjeta" aria-labelledby="t-ayer" role="region">
+  <h2 id="t-ayer">Desde ayer{% if insights.diff %} <span class="cuenta">comparado con {{ insights.diff.fecha_anterior }}</span>{% endif %}</h2>
+  {% if insights.diff %}
+  <div class="cambios">
+    {{ lista_cambios('Nuevos', insights.diff.nuevos, 'crit') }}
+    {{ lista_cambios('Resueltos', insights.diff.resueltos, 'ok') }}
+    {{ lista_cambios('Empeoraron', insights.diff.empeoraron, 'aviso') }}
+    {% if insights.diff.mejoraron %}{{ lista_cambios('Mejoraron', insights.diff.mejoraron, 'ok') }}{% endif %}
+  </div>
+  {% else %}
+  <p class="vacio" style="color:var(--ink2)">{{ icono('na') }}<span>Sin datos de ayer: no hay un <code>metricas.csv</code> de un día anterior en <code>salidas/</code>, así que no se puede decir qué cambió.</span></p>
+  {% endif %}
+  </div>
+
+  <div class="tarjeta" role="region" aria-labelledby="t-pron">
+  <h2 id="t-pron">Pronóstico de llenado</h2>
+  {% if insights.pronostico %}
+  <p class="pronostico">{{ icono('aviso') }}<span><b>{{ insights.pronostico.texto }}.</b></span></p>
+  {% else %}
+  <p class="vacio" style="color:var(--ink2)">{{ icono('na') }}<span>Sin histórico suficiente: hacen falta al menos 2 días con datos y un tablespace con crecimiento medible.</span></p>
+  {% endif %}
+  {% if insights.sparklines %}
+  <h3 style="margin-top:.75rem">Los 3 tablespaces más llenos (% de la capacidad real)</h3>
+  <ul class="sparks">
+  {% for sp in insights.sparklines %}
+    <li><span>{{ sp.nombre }}</span><span>{% if sp.svg %}{{ sp.svg }}{% else %}<span class="chico">sin histórico</span>{% endif %}</span><b class="num">{{ sp.hoy }}</b></li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+  </div>
+ </div>
+</section>
+
+<section class="vista" id="espacio" aria-labelledby="t-espacio">
+ <div class="apilado">
+  <div class="tarjeta">
+  <h2 id="t-espacio">Uso por tablespace <span class="cuenta">% de la capacidad REAL: lo que puede crecer según el MAXSIZE, el tope físico del datafile y el espacio libre del disco</span></h2>
+  {% if medidores %}
+  <ul class="medidores">{% for m in medidores_visibles %}{{ fila_medidor(m, aviso_pct, critico_pct) }}{% endfor %}</ul>
+  {% if medidores_resto %}
+  <details><summary>Ver los {{ medidores_resto|length }} tablespaces restantes</summary>
+    <ul class="medidores" style="margin-top:.5rem">{% for m in medidores_resto %}{{ fila_medidor(m, aviso_pct, critico_pct) }}{% endfor %}</ul>
+  </details>
+  {% endif %}
+  <p class="leyenda"><span><span class="marca" style="background:var(--aviso-fg)"></span>marca de aviso: {{ aviso_pct }} %</span><span><span class="marca" style="background:var(--crit-fg)"></span>marca de crítico: {{ critico_pct }} %</span><span>ordenado de mayor a menor uso. Un autoextend UNLIMITED no es “sin límite”: lo frena el disco o el tope físico (smallfile ≈ 32 GB por datafile con bloque de 8K).</span></p>
+  {% else %}
+  <p class="vacio" style="color:var(--ink2)">{{ icono('na') }}<span>Sin datos de tablespaces.</span></p>
+  {% endif %}
+  </div>
+  {% if sistemas %}
+  <div class="tarjeta" role="region" aria-labelledby="t-fs">
+  <h2 id="t-fs">Filesystems y diskgroups donde viven los datafiles <span class="cuenta">el espacio libre es compartido</span></h2>
+  <div class="tabla-wrap" role="region" tabindex="0" aria-labelledby="t-fs">
+  <table>
+    <thead><tr><th scope="col">Dónde</th><th scope="col">Tipo</th><th scope="col">Libre</th><th scope="col">Total</th><th scope="col">Datafiles</th><th scope="col">Tablespaces</th></tr></thead>
+    <tbody>
+    {% for s in sistemas %}
+      <tr><th scope="row" style="white-space:normal">{{ s.nombre }}</th><td data-label="Tipo">{{ s.tipo }}</td><td data-label="Libre" class="num">{{ s.libre }}</td><td data-label="Total" class="num">{{ s.total }}</td><td data-label="Datafiles" class="num">{{ s.datafiles }}</td><td data-label="Tablespaces" class="num">{{ s.tablespaces }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </div>
+  {% endif %}
+  <div class="tarjeta" id="tendencia" aria-labelledby="t-tend">
+  <h2 id="t-tend">Tendencia: días hasta llenarse</h2>
+  {% if tendencia %}
+  <p class="sub" style="margin:0 0 .5rem">Línea continua: % usado medido (CSV históricos y hoy). Línea discontinua: proyección lineal hasta el 100 % (horizonte de {{ tendencia.horizonte }} días). Solo tablespaces con crecimiento medible.</p>
+  <p class="leyenda" style="margin:0 0 .5rem">{% for f in tendencia.filas %}<span><span class="clave {{ f.serie }}"></span>{{ f.nombre }}</span>{% endfor %}</p>
+  {{ tendencia.svg }}
+  <div class="tabla-wrap" role="region" tabindex="0" aria-label="Datos del gráfico de tendencia" style="margin-top:.75rem">
+  <table>
+    <thead><tr><th scope="col">Tablespace</th><th scope="col">Uso hoy</th><th scope="col">Ritmo</th><th scope="col">Días hasta llenarse</th><th scope="col">Fecha estimada</th><th scope="col">Nivel</th></tr></thead>
+    <tbody>
+    {% for f in tendencia.filas %}
+      <tr class="{{ f.clase }}" data-nivel="{{ f.nivel }}">
+        <th scope="row" style="white-space:normal"><span class="clave {{ f.serie }}"></span>{{ f.nombre }}</th>
+        <td data-label="Uso hoy" class="num">{{ f.hoy }}</td><td data-label="Ritmo" class="num">{{ f.ritmo }}</td>
+        <td data-label="Días hasta llenarse" class="num">{{ f.dias }}</td><td data-label="Fecha estimada" class="num">{{ f.llena }}</td>
+        <td data-label="Nivel">{{ badge(f.clase, f.nivel_txt) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vacio" style="color:var(--ink2)">{{ icono('na') }}<span>Sin histórico suficiente: hacen falta al menos 2 días con datos en <code>salidas/</code> y un tablespace con crecimiento para dibujar la tendencia.</span></p>
+  {% endif %}
+  </div>
+  {% for a in areas if a.clave == 'espacio' %}
+  <div class="tarjeta"><h2>Chequeos de espacio <span class="cuenta">{{ a.filas|length }} chequeo(s){% if a.criticos %} · {{ a.criticos }} crítico(s){% endif %}{% if a.avisos %} · {{ a.avisos }} aviso(s){% endif %}</span></h2>{{ tabla_area(a) }}</div>
+  {% endfor %}
+ </div>
+</section>
+
+{% for clave, nombre in vistas if clave in ('seguridad', 'disponibilidad', 'rendimiento') %}
+<section class="vista" id="{{ clave }}" aria-labelledby="t-{{ clave }}">
+  <div class="tarjeta">
+  <h2 id="t-{{ clave }}">{{ nombre }}{% for a in areas if a.clave == clave %}
+    <span class="cuenta">{{ a.filas|length }} chequeo(s){% if a.criticos %} · {{ a.criticos }} crítico(s){% endif %}{% if a.avisos %} · {{ a.avisos }} aviso(s){% endif %}</span>{% endfor %}</h2>
+  {% for a in areas if a.clave == clave %}{{ tabla_area(a) }}{% else %}
+  <p class="vacio" style="color:var(--ink2)">{{ icono('na') }}<span>Sin chequeos con datos en esta área.</span></p>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+<section class="vista" id="detalle" aria-labelledby="t-detalle">
+  <div class="tarjeta">
+  <h2 id="t-detalle">Detalle de todos los chequeos <span class="cuenta">{{ total }} hallazgos</span></h2>
+  <fieldset class="filtros"><legend>Mostrar niveles</legend>
+  {% for n in niveles %}<label for="f-{{ n }}"><input type="checkbox" id="f-{{ n }}"{% if n != 'NO_APLICA' %} checked{% endif %}> {{ nivel_txt[n] }} ({{ cuentas[n] }})</label>{% endfor %}
+  </fieldset>
+  <div class="tabla-wrap acotada" role="region" tabindex="0" aria-labelledby="t-detalle">
+  <table>
+    <thead><tr><th scope="col">Nivel</th><th scope="col">Chequeo</th><th scope="col">Dónde</th><th scope="col">Detalle</th><th scope="col">Valor y umbral</th></tr></thead>
+    <tbody>
+    {% for f in todas %}
+      <tr class="{{ f.clase }}" data-nivel="{{ f.nivel }}">
+        <th scope="row">{{ badge(f.clase, f.nivel_txt) }}</th>
+        <td data-label="Chequeo" class="nombre">{{ f.chequeo }}</td>
+        <td data-label="Dónde" class="donde">{{ f.donde }}</td>
+        <td data-label="Detalle" class="det">{{ f.detalle }}</td>
+        <td data-label="Valor y umbral"><b class="num">{{ f.valor }}</b><br><span class="chico">{{ f.umbral }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  </div>
+</section>
+</main>
+
+<footer class="tarjeta pie" id="pie">
+  <h2>Datos del chequeo</h2>
+  <dl>
+    <dt>Versión</dt><dd>{{ version }}</dd>
+    <dt>Duración del chequeo</dt><dd>{{ duracion }}</dd>
+    <dt>Destinos</dt><dd>{% for d in destinos %}{{ d }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>
+    <dt>Unidades</dt><dd>1 GB = 1024 MB (base 1024); MB sin decimales, GB y TB con uno; los porcentajes usan coma decimal</dd>
+    <dt>Sanitización</dt><dd>{% if ocultar_hostnames %}equipos cliente de los logins fallidos ocultos (cliente-&lt;hash&gt;){% else %}equipos cliente visibles{% endif %}</dd>
+  </dl>
+  <h3 style="font-size:.95rem;margin:1rem 0 0">Umbrales usados</h3>
+  <dl class="umbrales">{% for k, v in umbrales %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+</footer>
+</div>
+</body>
+</html>
