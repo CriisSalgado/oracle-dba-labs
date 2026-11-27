@@ -508,7 +508,7 @@ ESCENARIOS = [
     Escenario(3, "Contraseña por vencer (LAB_ESC3)",
               [Fase(_e3, [E("passwords", PDB, "LAB_ESC3", "AVISO")])], _e3_revertir),
     Escenario(4, "3 logins fallidos con IP y esquema",
-              [Fase(_e4, [E("logins_fallidos", PDB, "LAB_ESC4", "AVISO", "127.0.0.1")])],
+              [Fase(_e4, [E("logins_fallidos", PDB, "LAB_ESC4", "AVISO", "ORA-01017")])],
               lambda ctx: borrar_usuario(ctx, "lab_esc4")),
     Escenario(5, "Job fallido", [Fase(_e5, [E("jobs", PDB, "LAB_ESC5.J_FALLA", "AVISO", "20001")])], _e5_revertir),
     Escenario(6, "Cuenta bloqueada", [Fase(_e6, [E("cuentas", PDB, "LAB_ESC6", "AVISO", "LOCKED")])],

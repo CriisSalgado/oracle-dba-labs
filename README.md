@@ -33,9 +33,10 @@ Exit code del chequeo: 0 todo OK, 1 hay AVISO, 2 hay CRITICO.
 - Un runtime de contenedores: [`container`](https://github.com/apple/container) de Apple (macOS en Apple Silicon) o Docker o podman. Unos 3 GB de RAM para Oracle.
 
 ## Levantar Oracle Free en un contenedor (solo en 127.0.0.1)
-Imagen Oracle Database 26ai Free, variante lite, **fijada por digest** (el tag `latest-lite` es móvil; el digest corresponde a la versión 23.26.0 al 2026-11-26): `container-registry.oracle.com/database/free@sha256:0d714311690f0481b49819ff6f35f756441ca165ad3d757c90a8e351fbf567da`
+Imagen Oracle Database 26ai Free, variante lite, **fijada por digest** (el tag `latest-lite` es móvil; el digest corresponde a Oracle AI Database 26ai Free 23.26.4.0.0, comprobado con `select banner_full from v$version` el 2026-11-27): `container-registry.oracle.com/database/free@sha256:0d714311690f0481b49819ff6f35f756441ca165ad3d757c90a8e351fbf567da`
 
 ```sh
+container system start   # solo con Apple container, si el servicio está detenido
 cp .env.example .env    # pon una clave en ORACLE_PWD (por ejemplo: python3 -c "import secrets;print(secrets.token_urlsafe(18))")
 container volume create oradata
 # El volumen nuevo es de root y el usuario oracle (uid 54321) necesita escribir (una sola vez):
@@ -45,7 +46,7 @@ container run -d --name oracle-free -m 3G -p 127.0.0.1:1521:1521 --env-file .env
   -v oradata:/opt/oracle/oradata container-registry.oracle.com/database/free@sha256:0d714311690f0481b49819ff6f35f756441ca165ad3d757c90a8e351fbf567da
 container logs oracle-free | grep "DATABASE IS READY"      # tarda del orden de un minuto la primera vez
 ```
-Con Docker o podman, el mismo comando sustituyendo `container` por `docker` o `podman` (el `-p 127.0.0.1:1521:1521` publica el puerto solo en loopback; no lo abras a la red). El nombre `oracle-free` del contenedor debe coincidir con `so.exec_prefijo` de `dba/config.toml`.
+La primera vez \`run\` descarga la imagen. Con Docker o podman, el mismo comando sustituyendo `container` por `docker` o `podman` (el `-p 127.0.0.1:1521:1521` publica el puerto solo en loopback; no lo abras a la red). El nombre `oracle-free` del contenedor debe coincidir con `so.exec_prefijo` de `dba/config.toml`.
 
 Datos de prueba (cada script es idempotente; se ejecutan dentro del contenedor, sin instalar nada en tu máquina):
 ```sh
@@ -55,10 +56,17 @@ done
 ```
 Quedan PDB1-PDB3 (FREEPDB1 viene por defecto), `TS_LLENO` y `TS_AUTOEXT` al ~90 %, `LAB_EXPIRA` con la contraseña por vencer y un job que falla a propósito. Para borrar todo: `container rm -f oracle-free && container volume rm oradata`.
 
+### Otros nombres, otro runtime u otro puerto
+El chequeo habla con Oracle por el puerto publicado (\`[destino] puerto\` en \`dba/config.toml\`, 1521 por defecto) y lee \`df\` ejecutando un comando dentro del contenedor (\`[so] exec_prefijo\`). Si usas otro nombre de contenedor, otro runtime u otro puerto:
+\`\`\`sh
+export DBA_EXEC_PREFIJO="docker exec mi-oracle"     # vale para el chequeo y para los escenarios
+uv run python -m dba.chequeo --set destino.puerto=1522 --set "so.exec_prefijo=docker exec mi-oracle"   # o por opción (solo el chequeo)
+\`\`\`
+(Con otro puerto publica el contenedor con \`-p 127.0.0.1:1522:1521\`. Para los escenarios, cambia el puerto en \`dba/config.toml\`.)
+
 ## Correr el chequeo
 ```sh
-uv sync
-export ORACLE_PWD='la-misma-clave-del-.env'      # o déjala en .env
+uv sync                                           # la clave se lee de .env; o: export ORACLE_PWD='...' (tiene prioridad)
 uv run python -m dba.chequeo --sin-correo         # salidas en salidas/AAAA-MM-DD/ (ignorado por git)
 # Correo de prueba, solo en loopback: en otra terminal
 PYTHONUNBUFFERED=1 uv run python -m aiosmtpd -n -l 127.0.0.1:8025
@@ -83,7 +91,7 @@ uv run python -m dba.escenarios.correr --lista           # los 19 escenarios
 uv run python -m dba.escenarios.correr [ID ...]          # inyecta, comprueba, revierte y verifica la línea base
 uv run python -m dba.escenarios.visuales [--real] [nombre ...]   # dashboards de ejemplo (datos falsos; --real mide el lab)
 ```
-Los escenarios **escriben en la base del contenedor** (usuarios `LAB_ESC*`, tablespaces `TS_ESC*`, que borran al terminar) y ejecutan `lsnrctl` dentro del contenedor (escenario 11: baja y levanta el listener). Úsalos solo contra el contenedor del lab. Tres son simulados: el 15 (tope físico de smallfile reducido a 100 MB para no crear 32 GB), el 17 (diskgroup ASM sintético, porque Free no tiene ASM) y el 18 (la lectura de `df` se inyecta con poco libre).
+Los escenarios **escriben en la base del contenedor** (usuarios `LAB_ESC*`, tablespaces `TS_ESC*`, que borran al terminar) y ejecutan `lsnrctl` dentro del contenedor (escenario 11: baja y levanta el listener). Úsalos solo contra el contenedor del lab. La IP de origen de los logins fallidos depende del runtime (con Apple `container` es la puerta de enlace de su red virtual, no 127.0.0.1). Tres son simulados: el 15 (tope físico de smallfile reducido a 100 MB para no crear 32 GB), el 17 (diskgroup ASM sintético, porque Free no tiene ASM) y el 18 (la lectura de `df` se inyecta con poco libre).
 
 ## Limitaciones
 - ASM, RAC y Data Guard no existen en Free: esos chequeos dan NO_APLICA (o datos sintéticos en los tests y el escenario 17). La imagen Free lite no trae el binario `rman`: con `backup_requerido = false` el chequeo de backups es NO_APLICA y con `true` y sin backups da AVISO. No se probó un backup real.
