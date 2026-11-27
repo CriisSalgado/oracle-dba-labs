@@ -21,6 +21,8 @@ def _mezclar(base: dict, extra: dict) -> dict:
 def cargar(ruta: Path | None = None, overrides: dict | None = None) -> dict:
     with open(ruta or RUTA_TOML, "rb") as f:
         cfg = tomllib.load(f)
+    if os.environ.get("DBA_EXEC_PREFIJO"):     # p. ej. DBA_EXEC_PREFIJO="docker exec mi-oracle" (también lo usan los escenarios)
+        cfg["so"]["exec_prefijo"] = os.environ["DBA_EXEC_PREFIJO"]
     cfg = _mezclar(cfg, copy.deepcopy(overrides or {}))
     pref = cfg.get("so", {}).get("exec_prefijo")
     if isinstance(pref, str):                 # --set so.exec_prefijo="docker exec mi-oracle"

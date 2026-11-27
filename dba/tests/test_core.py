@@ -65,6 +65,21 @@ class TestPrefijoExecComoTexto(unittest.TestCase):
         self.assertEqual(config.cargar()["so"]["exec_prefijo"], ["container", "exec", "oracle-free"])
 
 
+class TestPrefijoPorEntorno(unittest.TestCase):
+    def test_dba_exec_prefijo_cambia_el_contenedor_para_todos_los_comandos(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"DBA_EXEC_PREFIJO": "docker exec otro"}):
+            self.assertEqual(config.cargar()["so"]["exec_prefijo"], ["docker", "exec", "otro"])
+
+    def test_set_explicito_gana_a_la_variable(self):
+        import os
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"DBA_EXEC_PREFIJO": "docker exec otro"}):
+            ov = config.parsear_set("so.exec_prefijo=podman exec uno")
+            self.assertEqual(config.cargar(overrides=ov)["so"]["exec_prefijo"], ["podman", "exec", "uno"])
+
+
 class TestCredencialesPorEntorno(unittest.TestCase):
     def test_oracle_pwd_de_la_variable_de_entorno_gana_al_archivo(self):
         import os
